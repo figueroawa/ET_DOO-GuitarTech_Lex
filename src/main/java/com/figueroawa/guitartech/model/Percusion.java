@@ -1,0 +1,35 @@
+package com.figueroawa.guitartech.model;
+
+public class Percusion extends Instrumento {
+    private String tipoPercusion;
+    private double diametroCm;
+
+    public Percusion(int id, String codigo, String marca, String modelo, String estadoTrabajo, String condicion,
+            int diasEnTaller, int tarifaBase, String tipoPercusion, double diametroCm) {
+        super(id, codigo, marca, modelo, estadoTrabajo, condicion, diasEnTaller, tarifaBase);
+        this.tipoPercusion = tipoPercusion;
+        this.diametroCm = diametroCm;
+    }
+
+    public Percusion(String codigo, String marca, String modelo, String estadoTrabajo, String condicion,
+            int diasEnTaller, int tarifaBase, String tipoPercusion, double diametroCm) {
+        super(codigo, marca, modelo, estadoTrabajo, condicion, diasEnTaller, tarifaBase);
+        this.tipoPercusion = tipoPercusion;
+        this.diametroCm = diametroCm;
+    }
+
+    @Override 
+    public int calcularCostoServicio() {
+        int costo = getTarifaBase() + (((int)getDiametroCm() * 500)) + (getTipoPercusion() == "Batería" ? 8000 : 4000);
+        return costo;
+    }
+
+    public String getTipoPercusion() {
+        return tipoPercusion;
+    }
+
+    public double getDiametroCm() {
+        return diametroCm;
+    }
+
+}
