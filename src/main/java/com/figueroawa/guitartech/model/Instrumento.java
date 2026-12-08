@@ -68,4 +68,9 @@ public abstract class Instrumento {
     public int getTarifaBase() {
         return tarifaBase;
     }
+
+    // Devuelve la tarifa base como un string con "$" al principio
+    public String getTarifaBaseSignoPeso() {
+        return new String("$" + getTarifaBase());
+    }
 }

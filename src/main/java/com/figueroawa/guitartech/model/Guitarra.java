@@ -32,4 +32,13 @@ public class Guitarra extends Instrumento {
         return requiereCambioCuerdas;
     }
 
+    // Devuelve "Sí" si el boolean es true, "No" si es false
+    public String getRequiereCambioCuerdasString() {
+        if (requiereCambioCuerdas) {
+            return new String("Sí");
+        } else {
+            return new String("No");
+        }
+    }
+
 }

@@ -39,4 +39,13 @@ public class Teclado extends Instrumento {
         return tieneTeclasPesadas;
     }
 
+    // Devuelve "Sí" si el boolean es true, "No" si es false
+    public String getTieneTeclasPesadasString() {
+        if (tieneTeclasPesadas) {
+            return new String("Sí");
+        } else {
+            return new String("No");
+        }
+    }
+
 }
