@@ -15,6 +15,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
@@ -22,6 +23,7 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+import javafx.util.Callback;
 
 public class TallerView {
     private TableView<Instrumento> tablaInstrumentos;
@@ -196,6 +198,46 @@ public class TallerView {
         colEstadoTrabajo.setCellValueFactory(new PropertyValueFactory<>("estadoTrabajo"));
         colEstadoTrabajo.setPrefWidth(150);
 
+        // Requisito de interfaz gráfica 1: Diferenciación visual por estado en la tabla
+        // La celda "Estado del trabajo" cambia su color fondo según su valor
+        // https://es.stackoverflow.com/questions/107798/cambiar-color-de-filas-en-tableview-javafx-segun-su-valor
+        colEstadoTrabajo
+                .setCellFactory(new Callback<TableColumn<Instrumento, String>, TableCell<Instrumento, String>>() {
+                    @Override
+                    public TableCell<Instrumento, String> call(TableColumn<Instrumento, String> tablecolumn) {
+                        return new TableCell<Instrumento, String>() {
+                            @Override
+                            protected void updateItem(String item, boolean empty) {
+                                super.updateItem(item, empty);
+
+                                if (empty || item == null) {
+                                    setText(null);
+                                    setStyle("");
+                                    return;
+                                }
+
+                                setText(item);
+                                switch (item) {
+                                    case "En diagnóstico":
+                                        setStyle("-fx-background-color: orange");
+                                        break;
+                                    case "En reparación":
+                                        setStyle("-fx-background-color: yellow;");
+                                        break;
+                                    case "Listo para entrega":
+                                        setStyle("-fx-background-color: lightblue;");
+                                        break;
+                                    case "Entregado":
+                                        setStyle("-fx-background-color: lightgreen;");
+                                        break;
+                                    default:
+                                        setStyle("");
+                                }
+                            }
+                        };
+                    }
+                });
+
         TableColumn<Instrumento, String> colCondicion = new TableColumn<>("Condición");
         colCondicion.setCellValueFactory(new PropertyValueFactory<>("condicion"));
         colCondicion.setPrefWidth(80);
@@ -274,7 +316,8 @@ public class TallerView {
 
     }
 
-    // Revisa contenido del ComboBox de tipo, hace visible e invisible según corresponda
+    // Revisa contenido del ComboBox de tipo, hace visible e invisible según
+    // corresponda
     public void actualizarVisibilidadTipo() {
         switch (cmbTipo.getValue()) {
             case "Guitarra":
