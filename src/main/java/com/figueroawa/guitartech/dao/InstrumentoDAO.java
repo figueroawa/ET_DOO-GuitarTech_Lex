@@ -1,4 +1,4 @@
-package com.figueroawa.guitartech.DAO;
+package com.figueroawa.guitartech.dao;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -6,7 +6,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 
-import com.figueroawa.guitartech.ConexionDB.Conexion;
+import com.figueroawa.guitartech.database.Conexion;
 import com.figueroawa.guitartech.model.Guitarra;
 import com.figueroawa.guitartech.model.Instrumento;
 import com.figueroawa.guitartech.model.Percusion;

@@ -1,16 +1,16 @@
-package com.figueroawa.guitartech.Repository;
+package com.figueroawa.guitartech.repository;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
 
-import com.figueroawa.guitartech.DAO.InstrumentoDAO;
+import com.figueroawa.guitartech.dao.InstrumentoDAO;
 import com.figueroawa.guitartech.model.Instrumento;
 
-public class InstrumentoRepository extends RepositoryAbstract{
+public class InstrumentoRepository extends InstrumentoRepositoryController {
     private InstrumentoDAO dao = new InstrumentoDAO();
 
     @Override
-    public ArrayList<Instrumento> obtenerTodos(){
+    public ArrayList<Instrumento> obtenerTodos() {
         try {
             return dao.listarTodos();
         } catch (SQLException e) {
@@ -19,7 +19,7 @@ public class InstrumentoRepository extends RepositoryAbstract{
     }
 
     @Override
-    public void agregar(Instrumento ins){
+    public void agregar(Instrumento ins) {
         try {
             dao.insertar(ins);
         } catch (SQLException e) {
@@ -28,7 +28,7 @@ public class InstrumentoRepository extends RepositoryAbstract{
     }
 
     @Override
-    public void actualizar(Instrumento ins){
+    public void actualizar(Instrumento ins) {
         try {
             dao.actualizar(ins);
         } catch (SQLException e) {
@@ -37,7 +37,7 @@ public class InstrumentoRepository extends RepositoryAbstract{
     }
 
     @Override
-    public void eliminar(int id){
+    public void eliminar(int id) {
         try {
             dao.eliminar(id);
         } catch (SQLException e) {
