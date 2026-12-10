@@ -31,6 +31,10 @@ public class Teclado extends Instrumento {
         return costo;
     }
 
+    public String getTipo() {
+        return "Teclado";
+    }
+
     public int getCantidadTeclas() {
         return cantidadTeclas;
     }

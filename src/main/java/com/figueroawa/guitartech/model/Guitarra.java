@@ -24,6 +24,10 @@ public class Guitarra extends Instrumento {
         return costo;
     }
 
+    public String getTipo() {
+        return "Guitarra";
+    }
+
     public int getCantidadCuerdas() {
         return cantidadCuerdas;
     }

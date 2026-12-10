@@ -11,9 +11,13 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -22,27 +26,143 @@ import javafx.scene.layout.VBox;
 public class TallerView {
     private TableView<Instrumento> tablaInstrumentos;
 
+    // Controles formulario
+    private ComboBox<String> cmbTipo;
+    private TextField txtCodigo;
+    private TextField txtMarca;
+    private TextField txtModelo;
+    private ComboBox<String> cmbEstado;
+    private ComboBox<String> cmbCondicion;
+    private TextField txtTarifa;
+
+    // Controles exclusivos de Guitarra
+    private VBox panelGuitarra;
+    private TextField txtCantidadCuerdas;
+    private CheckBox chkCambioCuerdas;
+
+    // Controles exclusivos de Teclado
+    private VBox panelTeclado;
+    private TextField txtCantidadTeclas;
+    private CheckBox chkTeclasPesadas;
+
+    // Controles exclusivos de Percusion
+    private VBox panelPercusion;
+    private ComboBox<String> cmbTipoPercusion;
+    private TextField txtDiametro;
+
+    private Label lblEstado;
+
+    // Guarda ID de la fila seleccionada en la tabla, sin selección es -1
+    private int idSeleccionado = -1;
+
     public Scene crearEscena() {
         VBox panelTabla = crearPanelTabla();
         VBox panelFormulario = crearPanelFormulario();
 
         HBox.setHgrow(panelTabla, Priority.ALWAYS);
 
-        HBox root = new HBox(20, panelTabla, panelFormulario);
+        HBox root = new HBox(20, panelFormulario, panelTabla);
         root.setPadding(new Insets(15));
 
         cargarDatosEnTabla();
 
-        return new Scene(root, 1200, 600);
+        return new Scene(root, 1200, 680);
     }
 
     public VBox crearPanelFormulario() {
-        // TODO: crear el formulario
-        Label placeholder = new Label("Placeholder formulario");
-        VBox panelFormulario = new VBox(placeholder);
-        panelFormulario.setMinWidth(180);
-        
-        return panelFormulario;
+        Label lblTitulo = new Label("GuitarTech Lex");
+        lblTitulo.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
+
+        Label lblSubtitulo = new Label("Gestión de Instrumentos en Taller");
+        lblSubtitulo.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
+
+        cmbTipo = new ComboBox<>();
+        cmbTipo.getItems().addAll("Guitarra", "Teclado", "Percusión");
+        cmbTipo.setValue("Guitarra");
+        cmbTipo.setMaxWidth(Double.MAX_VALUE);
+
+        txtCodigo = new TextField();
+        txtCodigo.setPromptText("Ej: 123");
+
+        txtMarca = new TextField();
+        txtMarca.setPromptText("Ej: Fender");
+
+        txtModelo = new TextField();
+        txtModelo.setPromptText("Ej: Telecaster");
+
+        cmbEstado = new ComboBox<>();
+        cmbEstado.getItems().addAll("Recibido", "En diagnóstico", "En reparación", "Listo para entrega", "Entregado");
+        cmbEstado.setValue("Recibido");
+        cmbEstado.setMaxWidth(Double.MAX_VALUE);
+
+        cmbCondicion = new ComboBox<>();
+        cmbCondicion.getItems().addAll("Buena", "Regular", "Dañado");
+        cmbCondicion.setValue("Buena");
+        cmbCondicion.setMaxWidth(Double.MAX_VALUE);
+
+        txtTarifa = new TextField();
+        txtTarifa.setPromptText("Ej: 29990");
+
+        // Subpanel de Guitarra
+        txtCantidadCuerdas = new TextField();
+        txtCantidadCuerdas.setPromptText("Ej: 6");
+
+        chkCambioCuerdas = new CheckBox("Requiere cambio de cuerdas");
+
+        panelGuitarra = new VBox(6, new Label("Cantidad de cuerdas:"), txtCantidadCuerdas, chkCambioCuerdas);
+
+        // Subpanel de Teclado
+        txtCantidadTeclas = new TextField();
+        txtCantidadTeclas.setPromptText("Ej: 88");
+
+        chkTeclasPesadas = new CheckBox("Tiene teclas pesadas");
+
+        panelTeclado = new VBox(6, new Label("Cantidad de teclas:"), txtCantidadTeclas, chkTeclasPesadas);
+
+        // Subpanel de Percusion
+        txtDiametro = new TextField();
+        txtDiametro.setPromptText("Ej: 35.56");
+
+        cmbTipoPercusion = new ComboBox<>();
+        cmbTipoPercusion.getItems().addAll("Batería", "Caja", "Bombo", "Timbal", "Congas");
+        cmbTipoPercusion.setValue("Batería");
+        cmbTipoPercusion.setMaxWidth(Double.MAX_VALUE);
+
+        panelPercusion = new VBox(6, new Label("Diámetro:"), txtDiametro, new Label("Tipo de percusión:"),
+                cmbTipoPercusion);
+
+        actualizarVisibilidadTipo();
+        cmbTipo.setOnAction(e -> actualizarVisibilidadTipo());
+
+        Button btnGuardar = new Button("Guardar");
+        Button btnActualizar = new Button("Actualizar");
+        Button btnEliminar = new Button("Eliminar");
+        Button btnLimpiar = new Button("Limpiar");
+
+        btnGuardar.setOnAction(e -> accionGuardar());
+        btnActualizar.setOnAction(e -> accionActualizar());
+        btnEliminar.setOnAction(e -> accionEliminar());
+        btnLimpiar.setOnAction(e -> limpiarFormulario());
+
+        HBox filaBotones = new HBox(8, btnGuardar, btnActualizar, btnEliminar, btnLimpiar);
+
+        // Se utiliza después de una acción
+        lblEstado = new Label("");
+        lblEstado.setWrapText(true);
+
+        VBox panel = new VBox(8, lblTitulo, lblSubtitulo,
+                new Label("Tipo de instrumento:"), cmbTipo,
+                new Label("Código:"), txtCodigo,
+                new Label("Marca:"), txtMarca,
+                new Label("Modelo:"), txtModelo,
+                new Label("Estado del trabajo:"), cmbEstado,
+                new Label("Condición del instrumento:"), cmbCondicion,
+                new Label("Tarifa base:"), txtTarifa,
+                panelGuitarra, panelTeclado, panelPercusion, filaBotones, lblEstado);
+        panel.setPrefWidth(330);
+        panel.setMinWidth(330);
+        return panel;
+
     }
 
     public VBox crearPanelTabla() {
@@ -59,6 +179,10 @@ public class TallerView {
         TableColumn<Instrumento, String> colCodigo = new TableColumn<>("Código");
         colCodigo.setCellValueFactory(new PropertyValueFactory<>("codigo"));
         colCodigo.setPrefWidth(70);
+
+        TableColumn<Instrumento, String> colTipo = new TableColumn<>("Tipo");
+        colTipo.setCellValueFactory(new PropertyValueFactory<>("tipo"));
+        colTipo.setPrefWidth(120);
 
         TableColumn<Instrumento, String> colMarca = new TableColumn<>("Marca");
         colMarca.setCellValueFactory(new PropertyValueFactory<>("marca"));
@@ -110,6 +234,7 @@ public class TallerView {
 
         tablaInstrumentos.getColumns().add(colId);
         tablaInstrumentos.getColumns().add(colCodigo);
+        tablaInstrumentos.getColumns().add(colTipo);
         tablaInstrumentos.getColumns().add(colMarca);
         tablaInstrumentos.getColumns().add(colModelo);
         tablaInstrumentos.getColumns().add(colEstadoTrabajo);
@@ -147,5 +272,69 @@ public class TallerView {
         ObservableList<Instrumento> datos = FXCollections.observableArrayList(lista);
         tablaInstrumentos.setItems(datos);
 
+    }
+
+    // Revisa contenido del ComboBox de tipo, hace visible e invisible según corresponda
+    public void actualizarVisibilidadTipo() {
+        switch (cmbTipo.getValue()) {
+            case "Guitarra":
+                panelGuitarra.setVisible(true);
+                panelGuitarra.setManaged(true);
+                panelTeclado.setVisible(false);
+                panelTeclado.setManaged(false);
+                panelPercusion.setVisible(false);
+                panelPercusion.setManaged(false);
+                break;
+
+            case "Teclado":
+                panelGuitarra.setVisible(false);
+                panelGuitarra.setManaged(false);
+                panelTeclado.setVisible(true);
+                panelTeclado.setManaged(true);
+                panelPercusion.setVisible(false);
+                panelPercusion.setManaged(false);
+                break;
+
+            case "Percusión":
+                panelGuitarra.setVisible(false);
+                panelGuitarra.setManaged(false);
+                panelTeclado.setVisible(false);
+                panelTeclado.setManaged(false);
+                panelPercusion.setVisible(true);
+                panelPercusion.setManaged(true);
+                break;
+        }
+    }
+
+    private void limpiarFormulario() {
+        idSeleccionado = -1;
+        cmbTipo.setValue("Guitarra");
+        actualizarVisibilidadTipo();
+        txtCodigo.clear();
+        txtMarca.clear();
+        txtModelo.clear();
+        cmbEstado.setValue("Recibido");
+        cmbCondicion.setValue("Buena");
+        txtTarifa.clear();
+        txtCantidadCuerdas.clear();
+        chkCambioCuerdas.setSelected(false);
+        txtCantidadTeclas.clear();
+        chkTeclasPesadas.setSelected(false);
+        txtDiametro.clear();
+        cmbTipoPercusion.setValue("Batería");
+        tablaInstrumentos.getSelectionModel().clearSelection();
+        lblEstado.setText("Formulario limpio.");
+    }
+
+    // TODO: programar guardado de datos
+    private void accionGuardar() {
+    }
+
+    // TODO: programar actualización de datos
+    private void accionActualizar() {
+    }
+
+    // TODO: programar eliminación de datos
+    private void accionEliminar() {
     }
 }

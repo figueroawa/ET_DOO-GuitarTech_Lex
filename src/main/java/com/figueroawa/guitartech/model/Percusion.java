@@ -24,6 +24,10 @@ public class Percusion extends Instrumento {
         return costo;
     }
 
+    public String getTipo() {
+        return "Percusión";
+    }
+
     public String getTipoPercusion() {
         return tipoPercusion;
     }
