@@ -1,8 +1,9 @@
-ALTER SESSION SET   "_ORACLE_SCRIPT" = TRUE;
+DROP USER usuario_desarrollador CASCADE;
+ALTER SESSION SET "_ORACLE_SCRIPT"=TRUE;
 CREATE USER usuario_desarrollador IDENTIFIED BY "Oracle12345"
 DEFAULT TABLESPACE "USERS"
 TEMPORARY TABLESPACE "TEMP";
 ALTER USER usuario_desarrollador QUOTA UNLIMITED ON USERS;
 GRANT CREATE SESSION TO usuario_desarrollador;
-GRANT "RESOURCE" TO "usuario_desarrollador";
+GRANT "RESOURCE" TO usuario_desarrollador;
 ALTER USER usuario_desarrollador DEFAULT ROLE "RESOURCE";

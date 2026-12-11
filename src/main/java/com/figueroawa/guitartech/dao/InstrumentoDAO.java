@@ -77,9 +77,9 @@ public class InstrumentoDAO {
                 int tarifa = rs.getInt("TARIFA_BASE");
                 String tipo = rs.getString("TIPO");
 
-                if (tipo.equals("GUITARRA")) {
+                if (tipo.equals("Guitarra")) {
                     lista.add(new Guitarra(id, codigo, marca, modelo, estado, condicion, dias, tarifa, rs.getInt("CANTIDAD_CUERDAS"), rs.getInt("REQUIERE_CAMBIO_CUERDAS") == 1));
-                } else if (tipo.equals("TECLADO")) {
+                } else if (tipo.equals("Teclado")) {
                     lista.add(new Teclado(id, codigo, marca, modelo, estado, condicion, dias, tarifa, rs.getInt("CANTIDAD_TECLAS"), rs.getInt("TIENE_TECLAS_PESADAS") == 1));
                 } else {
                     lista.add(new Percusion(id, codigo, marca, modelo, estado, condicion, dias, tarifa, rs.getString("TIPO_PERCUSION"), rs.getDouble("DIAMETRO_CM")));

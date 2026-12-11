@@ -1,11 +1,7 @@
 package com.figueroawa.guitartech.view;
 
-import java.util.ArrayList;
-
-import com.figueroawa.guitartech.model.Guitarra;
+import com.figueroawa.guitartech.controller.InstrumentoController;
 import com.figueroawa.guitartech.model.Instrumento;
-import com.figueroawa.guitartech.model.Percusion;
-import com.figueroawa.guitartech.model.Teclado;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -26,6 +22,7 @@ import javafx.scene.layout.VBox;
 import javafx.util.Callback;
 
 public class TallerView {
+    private InstrumentoController controller;
     private TableView<Instrumento> tablaInstrumentos;
 
     // Controles formulario
@@ -56,6 +53,10 @@ public class TallerView {
 
     // Guarda ID de la fila seleccionada en la tabla, sin selección es -1
     private int idSeleccionado = -1;
+
+    public TallerView() {
+        this.controller = new InstrumentoController();
+    }
 
     public Scene crearEscena() {
         VBox panelTabla = crearPanelTabla();
@@ -296,24 +297,8 @@ public class TallerView {
     }
 
     public void cargarDatosEnTabla() {
-        // TODO: conectar con controlador cuando esté listo
-
-        // Datos placeholder para visualizar la tabla
-        Guitarra guitarra = new Guitarra(1, "LTH-001", "Fender", "Telecaster", "Listo para entrega", "Buena", 2, 20000,
-                6, true);
-        Teclado teclado = new Teclado(2, "LTH-002", "Yamaha", "PSR-F52", "En reparación", "Regular", 3, 30000, 88,
-                false);
-        Percusion percusion = new Percusion(3, "LTH-003", "Tycoon", "TTI-1415-B", "En diagnóstico", "Dañado", 3, 25000,
-                "Timbal", 35.56);
-
-        ArrayList<Instrumento> lista = new ArrayList<>();
-        lista.add(guitarra);
-        lista.add(teclado);
-        lista.add(percusion);
-
-        ObservableList<Instrumento> datos = FXCollections.observableArrayList(lista);
+        ObservableList<Instrumento> datos = FXCollections.observableArrayList(controller.obtenerInstrumentos());
         tablaInstrumentos.setItems(datos);
-
     }
 
     // Revisa contenido del ComboBox de tipo, hace visible e invisible según
