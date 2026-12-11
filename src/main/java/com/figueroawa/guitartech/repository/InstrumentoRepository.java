@@ -19,27 +19,27 @@ public class InstrumentoRepository extends InstrumentoRepositoryController {
     }
 
     @Override
-    public void agregar(Instrumento ins) {
+    public boolean agregar(Instrumento ins) {
         try {
-            dao.insertar(ins);
+            return dao.insertar(ins);
         } catch (SQLException e) {
             throw new RuntimeException("Error al registrar el instrumento: " + e.getMessage());
         }
     }
 
     @Override
-    public void actualizar(Instrumento ins) {
+    public boolean actualizar(Instrumento ins) {
         try {
-            dao.actualizar(ins);
+            return dao.actualizar(ins);
         } catch (SQLException e) {
             throw new RuntimeException("Error al actualizar el instrumento: " + e.getMessage());
         }
     }
 
     @Override
-    public void eliminar(int id) {
+    public boolean eliminar(int id) {
         try {
-            dao.eliminar(id);
+            return dao.eliminar(id);
         } catch (SQLException e) {
             throw new RuntimeException("Error al elminar el instrumento: " + e.getMessage());
         }

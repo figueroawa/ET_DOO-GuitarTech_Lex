@@ -354,8 +354,51 @@ public class TallerView {
         lblEstado.setText("Formulario limpio.");
     }
 
-    // TODO: programar guardado de datos
+    // TODO: arreglar lo que sea que sea esto
     private void accionGuardar() {
+        boolean exito = false;
+        String tipo = cmbTipo.getValue();
+
+        switch (tipo) {
+            case "Guitarra":
+                String requiereCambioCuerdasString;
+                if (chkCambioCuerdas.isSelected()) {
+                    requiereCambioCuerdasString = new String("s");
+                } else {
+                    requiereCambioCuerdasString = new String("n");
+                }
+                exito = controller.registrarInstrumento(txtCodigo.getText(), "Guitarra", txtMarca.getText(),
+                        txtModelo.getText(), cmbEstado.getValue(), cmbCondicion.getValue(), "0", txtTarifa.getText(),
+                        txtCantidadCuerdas.getText(), requiereCambioCuerdasString);
+                break;
+
+            case "Teclado":
+                String tieneTeclasPesadasString;
+                if (chkTeclasPesadas.isSelected()) {
+                    tieneTeclasPesadasString = new String("s");
+                } else {
+                    tieneTeclasPesadasString = new String("n");
+                }
+                exito = controller.registrarInstrumento(txtCodigo.getText(), "Teclado", txtMarca.getText(),
+                        txtModelo.getText(), cmbEstado.getValue(), cmbCondicion.getValue(), "0", txtTarifa.getText(),
+                        txtCantidadTeclas.getText(), tieneTeclasPesadasString);
+                break;
+
+            case "Percusión":
+                exito = controller.registrarInstrumento(txtCodigo.getText(), "Percusión", txtMarca.getText(),
+                        txtModelo.getText(), cmbEstado.getValue(), cmbCondicion.getValue(), "0", txtTarifa.getText(),
+                        cmbTipoPercusion.getValue(), txtDiametro.getText());
+                break;
+
+        }
+
+        if (exito) {
+            limpiarFormulario();
+            cargarDatosEnTabla();
+            lblEstado.setText("Instrumento registrado correctamente en el taller.");
+        } else {
+            lblEstado.setText("Error: Llena todos los campos correctamente.");
+        }
     }
 
     // TODO: programar actualización de datos
