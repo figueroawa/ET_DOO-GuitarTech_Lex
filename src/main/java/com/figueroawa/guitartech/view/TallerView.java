@@ -298,6 +298,9 @@ public class TallerView {
 
     public void cargarDatosEnTabla() {
         ObservableList<Instrumento> datos = FXCollections.observableArrayList(controller.obtenerInstrumentos());
+        if (datos.isEmpty()) {
+            lblEstado.setText("Error: No se encontraron datos en la tabla. Verifica que la conexión SQL funcione correctamente.");
+        }
         tablaInstrumentos.setItems(datos);
     }
 

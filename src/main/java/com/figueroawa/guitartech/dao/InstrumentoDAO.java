@@ -38,7 +38,7 @@ public class InstrumentoDAO {
             ps.setDouble(9, p.getDiametroCm());
         }
 
-    } 
+    }
 
     // CREAR
     public boolean insertar(Instrumento ins) throws SQLException {
@@ -100,9 +100,11 @@ public class InstrumentoDAO {
                 }
 
             }
+        } catch (SQLException e) {
+            System.err.println("Error al leer datos en SQL: " + e);
         }
-        return lista;
-    }
+        return lista; 
+    } 
 
     // ACTUALIZAR
     public boolean actualizar(Instrumento ins) throws SQLException {
