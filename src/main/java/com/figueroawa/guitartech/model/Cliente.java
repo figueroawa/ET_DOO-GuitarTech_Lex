@@ -7,7 +7,7 @@ public class Cliente {
     String apellido;
     String teléfono;
     String correo_electronico;
-
+    //CONSTRUCTOR CON ID
     public Cliente(int id, String run, String nombre, String apellido, String teléfono, String correo_electronico  ) {
         this.id = id;
         this.apellido = apellido;
@@ -15,6 +15,16 @@ public class Cliente {
         this.nombre = nombre;
         this.run = run;
         this.teléfono = teléfono;
+    }
+    //CONSTRUCTOR SIN ID
+    public Cliente(String run, String nombre, String apellido, String teléfono, String correo_electronico  ) {
+        this.apellido = apellido;
+        this.correo_electronico = correo_electronico;
+        this.nombre = nombre;
+        this.run = run;
+        this.teléfono = teléfono;
+    }
+    public Cliente() {
     }
 
     public String getRun() {
