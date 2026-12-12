@@ -37,6 +37,8 @@ public abstract class Instrumento {
 
     abstract public int calcularCostoServicio();
 
+    abstract public String getTipo();
+
     public int getId() {
         return id;
     }

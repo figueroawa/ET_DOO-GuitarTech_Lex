@@ -45,15 +45,15 @@ public class InstrumentoDAO {
         String sql;
         if (ins instanceof Guitarra) {
             sql = "INSERT INTO INSTRUMENTO (CODIGO, MARCA, MODELO, ESTADO_TRABAJO, CONDICION, DIAS_EN_TALLER, TARIFA_BASE, TIPO, CANTIDAD_CUERDAS, REQUIERE_CAMBIO_CUERDAS) "
-                    + "VALUES (?, ?, ?, ?, ?, ?, ?, 'GUITARRA', ?, ?)";
+                    + "VALUES (?, ?, ?, ?, ?, ?, ?, 'Guitarra', ?, ?)";
 
         } else if (ins instanceof Teclado) {
             sql = "INSERT INTO INSTRUMENTO (CODIGO, MARCA, MODELO, ESTADO_TRABAJO, CONDICION, DIAS_EN_TALLER, TARIFA_BASE, TIPO, CANTIDAD_TECLAS, TIENE_TECLAS_PESADAS) "
-                    + "VALUES (?, ?, ?, ?, ?, ?, ?, 'TECLADO', ?, ?)";
+                    + "VALUES (?, ?, ?, ?, ?, ?, ?, 'Teclado', ?, ?)";
 
         } else {
             sql = "INSERT INTO INSTRUMENTO (CODIGO, MARCA, MODELO, ESTADO_TRABAJO, CONDICION, DIAS_EN_TALLER, TARIFA_BASE, TIPO, TIPO_PERCUSION, DIAMETRO_CM) "
-                    + "VALUES (?, ?, ?, ?, ?, ?, ?, 'PERCUSION', ?, ?)";
+                    + "VALUES (?, ?, ?, ?, ?, ?, ?, 'Percusión', ?, ?)";
 
         }
 

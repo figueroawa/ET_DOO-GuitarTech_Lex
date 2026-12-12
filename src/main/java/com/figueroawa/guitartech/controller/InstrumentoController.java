@@ -13,36 +13,53 @@ public class InstrumentoController {
     private InstrumentoRepositoryController repositorio = new InstrumentoRepository();
 
     // CREAR
-    public boolean registrarInstrumento(String codigoString, String tipo, String marca, String modelo,
-            String estadoTrabajo,
-            String condicion,
-            String diasEnTallerString, String tarifaBaseString, String atributoUnico1, String atributoUnico2) {
-        if (codigoString == null || tipo == null || marca == null || modelo == null
+    public boolean registrarInstrumento(String codigo, String tipo, String marca, String modelo,
+            String estadoTrabajo, String condicion, String diasEnTallerString, String tarifaBaseString,
+            String atributoUnico1, String atributoUnico2) {
+
+        // Comprobación de nulls
+        if (codigo == null || tipo == null || marca == null || modelo == null
                 || estadoTrabajo == null | condicion == null
-                || diasEnTallerString == null || tarifaBaseString == null || atributoUnico1 == null
-                || atributoUnico2 == null || codigoString.isBlank() || tipo.isBlank() || marca.isBlank()
-                || modelo.isBlank()
-                || estadoTrabajo.isBlank() || condicion.isBlank() || diasEnTallerString.isBlank()
-                || tarifaBaseString.isBlank() || atributoUnico1.isBlank() || atributoUnico2.isBlank()) {
+                || diasEnTallerString == null || tarifaBaseString == null
+                || atributoUnico1 == null || atributoUnico2 == null) {
             return false;
         }
 
+        // Comprobación de .isBlank()
+        if (codigo.isBlank() || tipo.isBlank() || marca.isBlank() || modelo.isBlank()
+                || estadoTrabajo.isBlank() || condicion.isBlank() || diasEnTallerString.isBlank()
+                || tarifaBaseString.isBlank() || atributoUnico1.isBlank() || atributoUnico2.isBlank()) {
+        }
+
         try {
-            int codigoInt = Integer.parseInt(codigoString);
+            // Conversión de código a int para comprobar que cumpla con formato LTH-000
+            int codigoInt = Integer.parseInt(codigo);
+
             int diasEnTaller = Integer.parseInt(diasEnTallerString);
             int tarifaBase = Integer.parseInt(tarifaBaseString);
 
+            // Código entre 1 y 999
             if (codigoInt < 0 || codigoInt > 999) {
                 return false;
             }
 
+            // Reglas de negocio: Días en taller positivos o 0, tarifa entre 5000 y 100000
             if (diasEnTaller < 0 || tarifaBase < 5000 || tarifaBase > 100000) {
                 return false;
             }
 
-            String codigo = new String("LTH-" + codigoInt);
+            // Darle formato apropiado al código si cumple las validaciones
+            if (codigoInt <= 9) {
+                codigo = new String("LTH-00" + codigoInt);
+            } else if (codigoInt <= 99) {
+                codigo = new String("LTH-0" + codigoInt);
+            } else {
+                codigo = new String("LTH-" + codigoInt);
+            }
 
+            // Crear objetos y agregar a repositorio
             switch (tipo) {
+                // Guitarra
                 case "Guitarra":
                     int cantidadCuerdas = Integer.parseInt(atributoUnico1);
                     boolean requiereCambioCuerdas = atributoUnico2.equals("s");
@@ -50,6 +67,7 @@ public class InstrumentoController {
                             condicion.trim(), diasEnTaller, tarifaBase,
                             cantidadCuerdas, requiereCambioCuerdas);
                     return repositorio.agregar(g);
+                // Teclado
                 case "Teclado":
                     int cantidadTeclas = Integer.parseInt(atributoUnico1);
                     boolean tieneTeclasPesadas = atributoUnico2.equals("s");
@@ -57,6 +75,7 @@ public class InstrumentoController {
                             diasEnTaller, tarifaBase,
                             cantidadTeclas, tieneTeclasPesadas);
                     return repositorio.agregar(t);
+                // Percusión
                 case "Percusión":
                     double diametroCm = Double.parseDouble(atributoUnico2);
                     Percusion p = new Percusion(codigo, marca.trim(), modelo.trim(), estadoTrabajo.trim(),
@@ -79,36 +98,57 @@ public class InstrumentoController {
     }
 
     // ACTUALIZAR
-    public boolean actualizarInstrumento(int id, String codigoString, String tipo, String marca, String modelo,
-            String estadoTrabajo,
-            String condicion,
-            String diasEnTallerString, String tarifaBaseString, String atributoUnico1, String atributoUnico2) {
-        if (id <= 0 || codigoString == null || tipo == null || marca == null || modelo == null
-                || estadoTrabajo == null | condicion == null
-                || diasEnTallerString == null || tarifaBaseString == null || atributoUnico1 == null
-                || atributoUnico2 == null || codigoString.isBlank() || tipo.isBlank() || marca.isBlank()
-                || modelo.isBlank()
-                || estadoTrabajo.isBlank() || condicion.isBlank() || diasEnTallerString.isBlank()
-                || tarifaBaseString.isBlank() || atributoUnico1.isBlank() || atributoUnico2.isBlank()) {
+    public boolean actualizarInstrumento(int id, String codigo, String tipo, String marca, String modelo,
+            String estadoTrabajo, String condicion, String diasEnTallerString, String tarifaBaseString,
+            String atributoUnico1, String atributoUnico2) {
+
+        // Comprobar que id sea mayor a 0
+        if (id <= 0) {
             return false;
         }
 
+        // Comprobación de nulls
+        if (codigo == null || tipo == null || marca == null || modelo == null
+                || estadoTrabajo == null | condicion == null
+                || diasEnTallerString == null || tarifaBaseString == null
+                || atributoUnico1 == null || atributoUnico2 == null) {
+            return false;
+        }
+
+        // Comprobación de .isBlank()
+        if (codigo.isBlank() || tipo.isBlank() || marca.isBlank() || modelo.isBlank()
+                || estadoTrabajo.isBlank() || condicion.isBlank() || diasEnTallerString.isBlank()
+                || tarifaBaseString.isBlank() || atributoUnico1.isBlank() || atributoUnico2.isBlank()) {
+        }
         try {
-            int codigoInt = Integer.parseInt(codigoString);
+            // Conversión de código a int para comprobar que cumpla con formato LTH-000
+            int codigoInt = Integer.parseInt(codigo);
+
             int diasEnTaller = Integer.parseInt(diasEnTallerString);
             int tarifaBase = Integer.parseInt(tarifaBaseString);
 
+            // Código entre 1 y 999
             if (codigoInt < 0 || codigoInt > 999) {
                 return false;
             }
 
+            // Reglas de negocio: Días en taller positivos o 0, tarifa entre 5000 y 100000
             if (diasEnTaller < 0 || tarifaBase < 5000 || tarifaBase > 100000) {
                 return false;
             }
 
-            String codigo = new String("LTH-" + codigoInt);
+            // Darle formato apropiado al código si cumple las validaciones
+            if (codigoInt <= 9) {
+                codigo = new String("LTH-00" + codigoInt);
+            } else if (codigoInt <= 99) {
+                codigo = new String("LTH-0" + codigoInt);
+            } else {
+                codigo = new String("LTH-" + codigoInt);
+            }
 
+            // Crear objetos y actualizar en repositorio
             switch (tipo) {
+                // Guitarra
                 case "Guitarra":
                     int cantidadCuerdas = Integer.parseInt(atributoUnico1);
                     boolean requiereCambioCuerdas = atributoUnico2.equals("s");
@@ -117,6 +157,7 @@ public class InstrumentoController {
                             tarifaBase,
                             cantidadCuerdas, requiereCambioCuerdas);
                     return repositorio.actualizar(g);
+                // Teclado
                 case "Teclado":
                     int cantidadTeclas = Integer.parseInt(atributoUnico1);
                     boolean tieneTeclasPesadas = atributoUnico2.equals("s");
@@ -124,6 +165,7 @@ public class InstrumentoController {
                             condicion.trim(), diasEnTaller,
                             tarifaBase, cantidadTeclas, tieneTeclasPesadas);
                     return repositorio.actualizar(t);
+                // Percusión
                 case "Percusión":
                     double diametroCm = Double.parseDouble(atributoUnico2);
                     Percusion p = new Percusion(id, codigo, marca.trim(), modelo.trim(), estadoTrabajo.trim(),

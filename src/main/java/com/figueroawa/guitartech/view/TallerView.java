@@ -1,7 +1,10 @@
 package com.figueroawa.guitartech.view;
 
 import com.figueroawa.guitartech.controller.InstrumentoController;
+import com.figueroawa.guitartech.model.Guitarra;
 import com.figueroawa.guitartech.model.Instrumento;
+import com.figueroawa.guitartech.model.Percusion;
+import com.figueroawa.guitartech.model.Teclado;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -54,6 +57,14 @@ public class TallerView {
     // Guarda ID de la fila seleccionada en la tabla, sin selección es -1
     private int idSeleccionado = -1;
 
+    // Guarda tipo de la fila seleccionada
+    // Se usa para comparar con ComboBox y prevenir cambios de tipo
+    private String tipoEnFila;
+
+    // Guarda diasEnTaller de la fila seleccionada en la tabla
+    // Se usa para mantener el valor al actualizar un objeto
+    private String diasEnTallerString;
+
     public TallerView() {
         this.controller = new InstrumentoController();
     }
@@ -79,50 +90,61 @@ public class TallerView {
         Label lblSubtitulo = new Label("Gestión de Instrumentos en Taller");
         lblSubtitulo.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
 
+        // ComboBox Tipo
         cmbTipo = new ComboBox<>();
         cmbTipo.getItems().addAll("Guitarra", "Teclado", "Percusión");
         cmbTipo.setValue("Guitarra");
         cmbTipo.setMaxWidth(Double.MAX_VALUE);
 
+        // TextField Código
         txtCodigo = new TextField();
         txtCodigo.setPromptText("Ej: 123");
 
+        // TextField Marca
         txtMarca = new TextField();
         txtMarca.setPromptText("Ej: Fender");
 
+        // TextField Modelo
         txtModelo = new TextField();
         txtModelo.setPromptText("Ej: Telecaster");
 
+        // ComboBox Estado
         cmbEstado = new ComboBox<>();
         cmbEstado.getItems().addAll("Recibido", "En diagnóstico", "En reparación", "Listo para entrega", "Entregado");
         cmbEstado.setValue("Recibido");
         cmbEstado.setMaxWidth(Double.MAX_VALUE);
 
+        // ComboBox Condición
         cmbCondicion = new ComboBox<>();
         cmbCondicion.getItems().addAll("Buena", "Regular", "Dañado");
         cmbCondicion.setValue("Buena");
         cmbCondicion.setMaxWidth(Double.MAX_VALUE);
 
+        // TextField Tarifa
         txtTarifa = new TextField();
         txtTarifa.setPromptText("Ej: 29990");
 
+        //
         // Subpanel de Guitarra
+        //
         txtCantidadCuerdas = new TextField();
         txtCantidadCuerdas.setPromptText("Ej: 6");
-
         chkCambioCuerdas = new CheckBox("Requiere cambio de cuerdas");
 
         panelGuitarra = new VBox(6, new Label("Cantidad de cuerdas:"), txtCantidadCuerdas, chkCambioCuerdas);
 
+        //
         // Subpanel de Teclado
+        //
         txtCantidadTeclas = new TextField();
         txtCantidadTeclas.setPromptText("Ej: 88");
-
         chkTeclasPesadas = new CheckBox("Tiene teclas pesadas");
 
         panelTeclado = new VBox(6, new Label("Cantidad de teclas:"), txtCantidadTeclas, chkTeclasPesadas);
 
+        //
         // Subpanel de Percusion
+        //
         txtDiametro = new TextField();
         txtDiametro.setPromptText("Ej: 35.56");
 
@@ -134,9 +156,12 @@ public class TallerView {
         panelPercusion = new VBox(6, new Label("Diámetro:"), txtDiametro, new Label("Tipo de percusión:"),
                 cmbTipoPercusion);
 
+        // Actualizar visibilidad al crear el formulario y cada vez que se clickea el
+        // ComboBox
         actualizarVisibilidadTipo();
         cmbTipo.setOnAction(e -> actualizarVisibilidadTipo());
 
+        // Botones de acción
         Button btnGuardar = new Button("Guardar");
         Button btnActualizar = new Button("Actualizar");
         Button btnEliminar = new Button("Eliminar");
@@ -145,11 +170,14 @@ public class TallerView {
         btnGuardar.setOnAction(e -> accionGuardar());
         btnActualizar.setOnAction(e -> accionActualizar());
         btnEliminar.setOnAction(e -> accionEliminar());
-        btnLimpiar.setOnAction(e -> limpiarFormulario());
+        btnLimpiar.setOnAction(e -> {
+            limpiarFormulario();
+            lblEstado.setText("Formulario limpiado correctamente.");
+        });
 
         HBox filaBotones = new HBox(8, btnGuardar, btnActualizar, btnEliminar, btnLimpiar);
 
-        // Se utiliza después de una acción
+        // Label de estado: se utiliza después de una acción
         lblEstado = new Label("");
         lblEstado.setWrapText(true);
 
@@ -175,6 +203,7 @@ public class TallerView {
 
         tablaInstrumentos = new TableView<>();
 
+        // Columnas
         TableColumn<Instrumento, Integer> colId = new TableColumn<>("ID");
         colId.setCellValueFactory(new PropertyValueFactory<>("id"));
         colId.setPrefWidth(50);
@@ -291,6 +320,36 @@ public class TallerView {
         tablaInstrumentos.getColumns().add(colTipoPercusion);
         tablaInstrumentos.getColumns().add(colDiametroCm);
 
+        // Listener: obtiene ID de objeto seleccionado y rellena el formulario con datos
+        // del objeto
+        tablaInstrumentos.getSelectionModel().selectedItemProperty().addListener((obs, anterior, seleccionado) -> {
+            if (seleccionado != null) {
+                idSeleccionado = seleccionado.getId();
+                txtCodigo.setText(seleccionado.getCodigo().substring(seleccionado.getCodigo().length() - 3));
+                cmbTipo.setValue(seleccionado.getTipo());
+                txtMarca.setText(seleccionado.getMarca());
+                txtModelo.setText(seleccionado.getModelo());
+                cmbEstado.setValue(seleccionado.getEstadoTrabajo());
+                cmbCondicion.setValue(seleccionado.getCondicion());
+                txtTarifa.setText("" + seleccionado.getTarifaBase());
+
+                tipoEnFila = seleccionado.getTipo();
+                diasEnTallerString = Integer.toString(seleccionado.getDiasEnTaller());
+
+                if (seleccionado instanceof Guitarra g) {
+                    txtCantidadCuerdas.setText("" + g.getCantidadCuerdas());
+                    chkCambioCuerdas.setSelected(g.isRequiereCambioCuerdas());
+                } else if (seleccionado instanceof Teclado t) {
+                    txtCantidadTeclas.setText("" + t.getCantidadTeclas());
+                    chkTeclasPesadas.setSelected(t.isTieneTeclasPesadas());
+                } else if (seleccionado instanceof Percusion p) {
+                    cmbTipoPercusion.setValue(p.getTipoPercusion());
+                    txtDiametro.setText("" + p.getDiametroCm());
+                }
+
+            }
+        });
+
         VBox.setVgrow(tablaInstrumentos, Priority.ALWAYS);
         return new VBox(10, lblSubtitulo, tablaInstrumentos);
 
@@ -299,13 +358,13 @@ public class TallerView {
     public void cargarDatosEnTabla() {
         ObservableList<Instrumento> datos = FXCollections.observableArrayList(controller.obtenerInstrumentos());
         if (datos.isEmpty()) {
-            lblEstado.setText("Error: No se encontraron datos en la tabla. Verifica que la conexión SQL funcione correctamente.");
+            lblEstado.setText(
+                    "Error: No se encontraron datos en la tabla. Verifica que la conexión SQL funcione correctamente.");
         }
         tablaInstrumentos.setItems(datos);
     }
 
-    // Revisa contenido del ComboBox de tipo, hace visible e invisible según
-    // corresponda
+    // Cambia la visibilidad de los subpaneles según corresponda
     public void actualizarVisibilidadTipo() {
         switch (cmbTipo.getValue()) {
             case "Guitarra":
@@ -354,45 +413,36 @@ public class TallerView {
         txtDiametro.clear();
         cmbTipoPercusion.setValue("Batería");
         tablaInstrumentos.getSelectionModel().clearSelection();
-        lblEstado.setText("Formulario limpio.");
     }
 
-    // TODO: arreglar lo que sea que sea esto
     private void accionGuardar() {
         boolean exito = false;
         String tipo = cmbTipo.getValue();
 
         switch (tipo) {
             case "Guitarra":
-                String requiereCambioCuerdasString;
+                String requiereCambioCuerdasString = new String("n");
                 if (chkCambioCuerdas.isSelected()) {
                     requiereCambioCuerdasString = new String("s");
-                } else {
-                    requiereCambioCuerdasString = new String("n");
                 }
                 exito = controller.registrarInstrumento(txtCodigo.getText(), "Guitarra", txtMarca.getText(),
                         txtModelo.getText(), cmbEstado.getValue(), cmbCondicion.getValue(), "0", txtTarifa.getText(),
                         txtCantidadCuerdas.getText(), requiereCambioCuerdasString);
                 break;
-
             case "Teclado":
-                String tieneTeclasPesadasString;
+                String tieneTeclasPesadasString = new String("n");
                 if (chkTeclasPesadas.isSelected()) {
                     tieneTeclasPesadasString = new String("s");
-                } else {
-                    tieneTeclasPesadasString = new String("n");
                 }
                 exito = controller.registrarInstrumento(txtCodigo.getText(), "Teclado", txtMarca.getText(),
                         txtModelo.getText(), cmbEstado.getValue(), cmbCondicion.getValue(), "0", txtTarifa.getText(),
                         txtCantidadTeclas.getText(), tieneTeclasPesadasString);
                 break;
-
             case "Percusión":
                 exito = controller.registrarInstrumento(txtCodigo.getText(), "Percusión", txtMarca.getText(),
                         txtModelo.getText(), cmbEstado.getValue(), cmbCondicion.getValue(), "0", txtTarifa.getText(),
                         cmbTipoPercusion.getValue(), txtDiametro.getText());
                 break;
-
         }
 
         if (exito) {
@@ -400,15 +450,82 @@ public class TallerView {
             cargarDatosEnTabla();
             lblEstado.setText("Instrumento registrado correctamente en el taller.");
         } else {
-            lblEstado.setText("Error: Llena todos los campos correctamente.");
+            lblEstado.setText("Error: Llena todos los campos y usa tipos de datos apropiados.");
         }
     }
 
-    // TODO: programar actualización de datos
     private void accionActualizar() {
+        boolean exito = false;
+        String tipo = cmbTipo.getValue();
+
+        // Comprueba que el tipo en el ComboBox y el tipo del objeto seleccionado
+        // coinciden para prevenir cambios de tipo
+        if (tipo != tipoEnFila) {
+            lblEstado.setText("Error: No puedes cambiar el tipo de un instrumento. Crea un registro nuevo.");
+            return;
+        }
+
+        if (idSeleccionado == -1) {
+            lblEstado.setText("Selecciona primero un instrumento en la tabla.");
+            return;
+        }
+
+        switch (tipo) {
+            case "Guitarra":
+                String requiereCambioCuerdasString = new String("n");
+                if (chkCambioCuerdas.isSelected()) {
+                    requiereCambioCuerdasString = new String("s");
+                }
+                exito = controller.actualizarInstrumento(idSeleccionado, txtCodigo.getText(), "Guitarra",
+                        txtMarca.getText(),
+                        txtModelo.getText(), cmbEstado.getValue(), cmbCondicion.getValue(), diasEnTallerString,
+                        txtTarifa.getText(),
+                        txtCantidadCuerdas.getText(), requiereCambioCuerdasString);
+                break;
+            case "Teclado":
+                String tieneTeclasPesadasString = new String("n");
+                if (chkTeclasPesadas.isSelected()) {
+                    tieneTeclasPesadasString = new String("s");
+                }
+                exito = controller.actualizarInstrumento(idSeleccionado, txtCodigo.getText(), "Teclado",
+                        txtMarca.getText(),
+                        txtModelo.getText(), cmbEstado.getValue(), cmbCondicion.getValue(), diasEnTallerString,
+                        txtTarifa.getText(),
+                        txtCantidadTeclas.getText(), tieneTeclasPesadasString);
+                break;
+            case "Percusión":
+                exito = controller.actualizarInstrumento(idSeleccionado, txtCodigo.getText(), "Percusión",
+                        txtMarca.getText(),
+                        txtModelo.getText(), cmbEstado.getValue(), cmbCondicion.getValue(), diasEnTallerString,
+                        txtTarifa.getText(),
+                        cmbTipoPercusion.getValue(), txtDiametro.getText());
+                break;
+        }
+
+        if (exito) {
+            lblEstado.setText("Instrumento ID #" + idSeleccionado + " actualizado.");
+            limpiarFormulario();
+            cargarDatosEnTabla();
+        } else {
+            lblEstado.setText("Error al acutalizar los datos.");
+        }
+
     }
 
-    // TODO: programar eliminación de datos
     private void accionEliminar() {
+        if (idSeleccionado == -1) {
+            lblEstado.setText("Selecciona primero un instrumento en la tabla.");
+            return;
+        }
+
+        boolean exito = controller.eliminarInstrumento(idSeleccionado);
+
+        if (exito) {
+            lblEstado.setText("Instrumento eliminado del taller.");
+            limpiarFormulario();
+            cargarDatosEnTabla();
+        } else {
+            lblEstado.setText("No se pudo eliminar el instrumento.");
+        }
     }
 }
