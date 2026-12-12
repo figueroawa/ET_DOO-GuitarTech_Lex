@@ -5,15 +5,19 @@ public class Guitarra extends Instrumento {
     private boolean requiereCambioCuerdas;
 
     public Guitarra(int id, String codigo, String marca, String modelo, String estadoTrabajo, String condicion,
-            int diasEnTaller, int tarifaBase, int cantidadCuerdas, boolean requiereCambioCuerdas) {
-        super(id, codigo, marca, modelo, estadoTrabajo, condicion, diasEnTaller, tarifaBase);
+            int diasEnTaller, int tarifaBase, int clienteId, String clienteRut, String clienteNombre,
+            String clienteApellido, String clienteTelefono, String clienteCorreo, int cantidadCuerdas, boolean requiereCambioCuerdas) {
+        super(id, codigo, marca, modelo, estadoTrabajo, condicion, diasEnTaller, tarifaBase, clienteId, clienteRut,
+                clienteNombre, clienteApellido, clienteTelefono, clienteCorreo);
         this.cantidadCuerdas = cantidadCuerdas;
         this.requiereCambioCuerdas = requiereCambioCuerdas;
     }
 
     public Guitarra(String codigo, String marca, String modelo, String estadoTrabajo, String condicion,
-            int diasEnTaller, int tarifaBase, int cantidadCuerdas, boolean requiereCambioCuerdas) {
-        super(codigo, marca, modelo, estadoTrabajo, condicion, diasEnTaller, tarifaBase);
+            int diasEnTaller, int tarifaBase, int clienteId, String clienteRut, String clienteNombre,
+            String clienteApellido, String clienteTelefono, String clienteCorreo, int cantidadCuerdas, boolean requiereCambioCuerdas) {
+        super(codigo, marca, modelo, estadoTrabajo, condicion, diasEnTaller, tarifaBase, clienteId, clienteRut,
+                clienteNombre, clienteApellido, clienteTelefono, clienteCorreo);
         this.cantidadCuerdas = cantidadCuerdas;
         this.requiereCambioCuerdas = requiereCambioCuerdas;
     }

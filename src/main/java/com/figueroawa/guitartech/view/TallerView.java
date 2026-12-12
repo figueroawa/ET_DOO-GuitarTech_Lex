@@ -1,6 +1,10 @@
 package com.figueroawa.guitartech.view;
 
+import java.util.ArrayList;
+
+import com.figueroawa.guitartech.controller.ClienteController;
 import com.figueroawa.guitartech.controller.InstrumentoController;
+import com.figueroawa.guitartech.model.Cliente;
 import com.figueroawa.guitartech.model.Guitarra;
 import com.figueroawa.guitartech.model.Instrumento;
 import com.figueroawa.guitartech.model.Percusion;
@@ -26,10 +30,13 @@ import javafx.util.Callback;
 
 public class TallerView {
     private InstrumentoController controller;
+    private ClienteController clienteController;
+    private ArrayList<Cliente> listaClientes;
     private TableView<Instrumento> tablaInstrumentos;
 
     // Controles formulario
     private ComboBox<String> cmbTipo;
+    private TextField txtClienteId;
     private TextField txtCodigo;
     private TextField txtMarca;
     private TextField txtModelo;
@@ -67,6 +74,7 @@ public class TallerView {
 
     public TallerView() {
         this.controller = new InstrumentoController();
+        this.clienteController = new ClienteController();
     }
 
     public Scene crearEscena() {
@@ -96,9 +104,13 @@ public class TallerView {
         cmbTipo.setValue("Guitarra");
         cmbTipo.setMaxWidth(Double.MAX_VALUE);
 
+        // TextField ID Cliente
+        txtClienteId = new TextField();
+        txtClienteId.setPromptText("Ej: 1");
+
         // TextField Código
         txtCodigo = new TextField();
-        txtCodigo.setPromptText("Ej: 123");
+        txtCodigo.setPromptText("Ej: 123 (Se guarda como LTH-123)");
 
         // TextField Marca
         txtMarca = new TextField();
@@ -183,6 +195,7 @@ public class TallerView {
 
         VBox panel = new VBox(8, lblTitulo, lblSubtitulo,
                 new Label("Tipo de instrumento:"), cmbTipo,
+                new Label("ID del cliente:"), txtClienteId,
                 new Label("Código:"), txtCodigo,
                 new Label("Marca:"), txtMarca,
                 new Label("Modelo:"), txtModelo,
@@ -304,6 +317,27 @@ public class TallerView {
         colDiametroCm.setCellValueFactory(new PropertyValueFactory<>("diametroCm"));
         colDiametroCm.setPrefWidth(120);
 
+        // Datos del cliente
+        TableColumn<Instrumento, Integer> colClienteId = new TableColumn<>("ID del cliente");
+        colClienteId.setCellValueFactory(new PropertyValueFactory<>("clienteId"));
+        colClienteId.setPrefWidth(120);
+
+        TableColumn<Instrumento, String> colClienteRut = new TableColumn<>("RUT");
+        colClienteRut.setCellValueFactory(new PropertyValueFactory<>("clienteRut"));
+        colClienteRut.setPrefWidth(150);
+
+        TableColumn<Instrumento, String> colClienteNombre = new TableColumn<>("Nombre");
+        colClienteNombre.setCellValueFactory(new PropertyValueFactory<>("clienteNombreApellido"));
+        colClienteNombre.setPrefWidth(150);
+
+        TableColumn<Instrumento, String> colClienteTelefono = new TableColumn<>("Teléfono de contacto");
+        colClienteTelefono.setCellValueFactory(new PropertyValueFactory<>("clienteTelefono"));
+        colClienteTelefono.setPrefWidth(150);
+
+        TableColumn<Instrumento, String> colClienteCorreo = new TableColumn<>("Correo electrónico");
+        colClienteCorreo.setCellValueFactory(new PropertyValueFactory<>("clienteCorreo"));
+        colClienteCorreo.setPrefWidth(150);
+
         tablaInstrumentos.getColumns().add(colId);
         tablaInstrumentos.getColumns().add(colCodigo);
         tablaInstrumentos.getColumns().add(colTipo);
@@ -320,18 +354,25 @@ public class TallerView {
         tablaInstrumentos.getColumns().add(colTipoPercusion);
         tablaInstrumentos.getColumns().add(colDiametroCm);
 
+        tablaInstrumentos.getColumns().add(colClienteId);
+        tablaInstrumentos.getColumns().add(colClienteRut);
+        tablaInstrumentos.getColumns().add(colClienteNombre);
+        tablaInstrumentos.getColumns().add(colClienteTelefono);
+        tablaInstrumentos.getColumns().add(colClienteCorreo);
+
         // Listener: obtiene ID de objeto seleccionado y rellena el formulario con datos
         // del objeto
         tablaInstrumentos.getSelectionModel().selectedItemProperty().addListener((obs, anterior, seleccionado) -> {
             if (seleccionado != null) {
                 idSeleccionado = seleccionado.getId();
+                txtClienteId.setText(Integer.toString(seleccionado.getClienteId()));
                 txtCodigo.setText(seleccionado.getCodigo().substring(seleccionado.getCodigo().length() - 3));
                 cmbTipo.setValue(seleccionado.getTipo());
                 txtMarca.setText(seleccionado.getMarca());
                 txtModelo.setText(seleccionado.getModelo());
                 cmbEstado.setValue(seleccionado.getEstadoTrabajo());
                 cmbCondicion.setValue(seleccionado.getCondicion());
-                txtTarifa.setText("" + seleccionado.getTarifaBase());
+                txtTarifa.setText(Integer.toString(seleccionado.getTarifaBase()));
 
                 tipoEnFila = seleccionado.getTipo();
                 diasEnTallerString = Integer.toString(seleccionado.getDiasEnTaller());
@@ -356,12 +397,17 @@ public class TallerView {
     }
 
     public void cargarDatosEnTabla() {
+        cargarDatosClientes();
         ObservableList<Instrumento> datos = FXCollections.observableArrayList(controller.obtenerInstrumentos());
         if (datos.isEmpty()) {
             lblEstado.setText(
                     "Error: No se encontraron datos en la tabla. Verifica que la conexión SQL funcione correctamente.");
         }
         tablaInstrumentos.setItems(datos);
+    }
+
+    public void cargarDatosClientes() {
+        listaClientes = clienteController.obtenerClientes();
     }
 
     // Cambia la visibilidad de los subpaneles según corresponda
@@ -400,6 +446,7 @@ public class TallerView {
         idSeleccionado = -1;
         cmbTipo.setValue("Guitarra");
         actualizarVisibilidadTipo();
+        txtClienteId.clear();
         txtCodigo.clear();
         txtMarca.clear();
         txtModelo.clear();
@@ -413,6 +460,8 @@ public class TallerView {
         txtDiametro.clear();
         cmbTipoPercusion.setValue("Batería");
         tablaInstrumentos.getSelectionModel().clearSelection();
+        tipoEnFila = null;
+        diasEnTallerString = null;
     }
 
     private void accionGuardar() {
@@ -425,7 +474,8 @@ public class TallerView {
                 if (chkCambioCuerdas.isSelected()) {
                     requiereCambioCuerdasString = new String("s");
                 }
-                exito = controller.registrarInstrumento(txtCodigo.getText(), "Guitarra", txtMarca.getText(),
+                exito = controller.registrarInstrumento(listaClientes, txtClienteId.getText(), txtCodigo.getText(),
+                        "Guitarra", txtMarca.getText(),
                         txtModelo.getText(), cmbEstado.getValue(), cmbCondicion.getValue(), "0", txtTarifa.getText(),
                         txtCantidadCuerdas.getText(), requiereCambioCuerdasString);
                 break;
@@ -434,12 +484,14 @@ public class TallerView {
                 if (chkTeclasPesadas.isSelected()) {
                     tieneTeclasPesadasString = new String("s");
                 }
-                exito = controller.registrarInstrumento(txtCodigo.getText(), "Teclado", txtMarca.getText(),
+                exito = controller.registrarInstrumento(listaClientes, txtClienteId.getText(), txtCodigo.getText(),
+                        "Teclado", txtMarca.getText(),
                         txtModelo.getText(), cmbEstado.getValue(), cmbCondicion.getValue(), "0", txtTarifa.getText(),
                         txtCantidadTeclas.getText(), tieneTeclasPesadasString);
                 break;
             case "Percusión":
-                exito = controller.registrarInstrumento(txtCodigo.getText(), "Percusión", txtMarca.getText(),
+                exito = controller.registrarInstrumento(listaClientes, txtClienteId.getText(), txtCodigo.getText(),
+                        "Percusión", txtMarca.getText(),
                         txtModelo.getText(), cmbEstado.getValue(), cmbCondicion.getValue(), "0", txtTarifa.getText(),
                         cmbTipoPercusion.getValue(), txtDiametro.getText());
                 break;
@@ -458,15 +510,15 @@ public class TallerView {
         boolean exito = false;
         String tipo = cmbTipo.getValue();
 
-        // Comprueba que el tipo en el ComboBox y el tipo del objeto seleccionado
-        // coinciden para prevenir cambios de tipo
-        if (tipo != tipoEnFila) {
-            lblEstado.setText("Error: No puedes cambiar el tipo de un instrumento. Crea un registro nuevo.");
-            return;
-        }
-
         if (idSeleccionado == -1) {
             lblEstado.setText("Selecciona primero un instrumento en la tabla.");
+            return;
+        }
+        
+        // Comprueba que el tipo en el ComboBox y el tipo del objeto seleccionado
+        // coinciden para prevenir cambios de tipo
+        if (!tipo.equals(tipoEnFila)) {
+            lblEstado.setText("Error: No puedes cambiar el tipo de un instrumento. Crea un registro nuevo.");
             return;
         }
 
@@ -476,7 +528,8 @@ public class TallerView {
                 if (chkCambioCuerdas.isSelected()) {
                     requiereCambioCuerdasString = new String("s");
                 }
-                exito = controller.actualizarInstrumento(idSeleccionado, txtCodigo.getText(), "Guitarra",
+                exito = controller.actualizarInstrumento(listaClientes, idSeleccionado, txtClienteId.getText(),
+                        txtCodigo.getText(), "Guitarra",
                         txtMarca.getText(),
                         txtModelo.getText(), cmbEstado.getValue(), cmbCondicion.getValue(), diasEnTallerString,
                         txtTarifa.getText(),
@@ -487,14 +540,16 @@ public class TallerView {
                 if (chkTeclasPesadas.isSelected()) {
                     tieneTeclasPesadasString = new String("s");
                 }
-                exito = controller.actualizarInstrumento(idSeleccionado, txtCodigo.getText(), "Teclado",
+                exito = controller.actualizarInstrumento(listaClientes, idSeleccionado, txtClienteId.getText(),
+                        txtCodigo.getText(), "Teclado",
                         txtMarca.getText(),
                         txtModelo.getText(), cmbEstado.getValue(), cmbCondicion.getValue(), diasEnTallerString,
                         txtTarifa.getText(),
                         txtCantidadTeclas.getText(), tieneTeclasPesadasString);
                 break;
             case "Percusión":
-                exito = controller.actualizarInstrumento(idSeleccionado, txtCodigo.getText(), "Percusión",
+                exito = controller.actualizarInstrumento(listaClientes, idSeleccionado, txtClienteId.getText(),
+                        txtCodigo.getText(), "Percusión",
                         txtMarca.getText(),
                         txtModelo.getText(), cmbEstado.getValue(), cmbCondicion.getValue(), diasEnTallerString,
                         txtTarifa.getText(),

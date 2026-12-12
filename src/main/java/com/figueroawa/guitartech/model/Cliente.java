@@ -2,76 +2,53 @@ package com.figueroawa.guitartech.model;
 
 public class Cliente {
     int id;
-    String run;
+    String rut;
     String nombre;
     String apellido;
-    String teléfono;
-    String correo_electronico;
+    String telefono;
+    String correoElectronico;
+
     //CONSTRUCTOR CON ID
-    public Cliente(int id, String run, String nombre, String apellido, String teléfono, String correo_electronico  ) {
+    public Cliente(int id, String rut, String nombre, String apellido, String telefono, String correoElectronico  ) {
         this.id = id;
         this.apellido = apellido;
-        this.correo_electronico = correo_electronico;
+        this.correoElectronico = correoElectronico;
         this.nombre = nombre;
-        this.run = run;
-        this.teléfono = teléfono;
+        this.rut = rut;
+        this.telefono = telefono;
     }
     //CONSTRUCTOR SIN ID
-    public Cliente(String run, String nombre, String apellido, String teléfono, String correo_electronico  ) {
+    public Cliente(String rut, String nombre, String apellido, String telefono, String correoElectronico) {
         this.apellido = apellido;
-        this.correo_electronico = correo_electronico;
+        this.correoElectronico = correoElectronico;
         this.nombre = nombre;
-        this.run = run;
-        this.teléfono = teléfono;
+        this.rut = rut;
+        this.telefono = telefono;
     }
     public Cliente() {
     }
 
-    public String getRun() {
-        return run;
-    }
-
-    public void setRun(String run) {
-        this.run = run;
+    public String getRut() {
+        return rut;
     }
 
     public String getNombre() {
         return nombre;
     }
 
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
-    }
-
     public String getApellido() {
         return apellido;
     }
 
-    public void setApellido(String apellido) {
-        this.apellido = apellido;
+    public String getTelefono() {
+        return telefono;
     }
 
-    public String getTeléfono() {
-        return teléfono;
-    }
-
-    public void setTeléfono(String teléfono) {
-        this.teléfono = teléfono;
-    }
-
-    public String getCorreo_electronico() {
-        return correo_electronico;
-    }
-
-    public void setCorreo_electronico(String correo_electronico) {
-        this.correo_electronico = correo_electronico;
+    public String getCorreoElectronico() {
+        return correoElectronico;
     }
 
     public int getId() {
         return id;
-    }
-
-    public void setId(int id) {
-        this.id = id;
     }
 }

@@ -13,16 +13,16 @@ public class ClienteDAO {
 
     // LLENAR DATOS (REUTILIZAR CODIGO)
     private void llenarDatos(PreparedStatement ps, Cliente cli) throws SQLException {
-        ps.setString(1, cli.getRun());
+        ps.setString(1, cli.getRut());
         ps.setString(2, cli.getNombre());
         ps.setString(3, cli.getApellido());
-        ps.setString(4, cli.getTeléfono());
-        ps.setString(5, cli.getCorreo_electronico());
+        ps.setString(4, cli.getTelefono());
+        ps.setString(5, cli.getCorreoElectronico());
     }
 
     //CREAR
     public boolean insertar(Cliente cli) throws SQLException {
-        String sql = "INSERT INTO CLIENTE (RUN, NOMBRE, APELLIDO, TELEFONO, CORREO_ELECTRONICO"
+        String sql = "INSERT INTO CLIENTE (RUT, NOMBRE, APELLIDO, TELEFONO, CORREO_ELECTRONICO"
                 + "VALUES (?, ?, ?, ?, ?)";
         try (Connection conn = Conexion.obtenerConexion(); PreparedStatement ps = conn.prepareStatement(sql)) {
             llenarDatos(ps, cli);
@@ -43,12 +43,12 @@ public class ClienteDAO {
         try (Connection conn = Conexion.obtenerConexion(); PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 int id = rs.getInt("ID");
-                String run = rs.getString("CODIGO");
-                String nombre = rs.getString("MARCA");
-                String apellido = rs.getString("MODELO");
-                String telefono = rs.getString("CONDICION");
-                String correo = rs.getString("ESTADO_TRABAJO");
-                lista.add(new Cliente(id, run, nombre, apellido, telefono, correo));
+                String rut = rs.getString("RUT");
+                String nombre = rs.getString("NOMBRE");
+                String apellido = rs.getString("APELLIDO");
+                String telefono = rs.getString("TELEFONO");
+                String correo = rs.getString("CORREO_ELECTRONICO");
+                lista.add(new Cliente(id, rut, nombre, apellido, telefono, correo));
             }
         } catch (SQLException e) {
             System.out.println("Error al leer los datos en SQL: " + e);
@@ -58,7 +58,7 @@ public class ClienteDAO {
 
     //ACTUALIZAR
     public boolean actualizar(Cliente cli) throws SQLException {
-        String sql = "UPDATE INSTRUMENTO SET RUN = ?, NOMBRE = ?, APELLIDO = ?, TELEFONO = ?, CORREO_ELECTRONICO = ?" + " WHERE ID = ?";
+        String sql = "UPDATE INSTRUMENTO SET RUT = ?, NOMBRE = ?, APELLIDO = ?, TELEFONO = ?, CORREO_ELECTRONICO = ?" + " WHERE ID = ?";
         try (Connection conn = Conexion.obtenerConexion(); PreparedStatement ps = conn.prepareStatement(sql)) {
             llenarDatos(ps, cli);
             ps.setInt(6, cli.getId());

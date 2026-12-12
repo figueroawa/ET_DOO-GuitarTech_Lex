@@ -5,15 +5,19 @@ public class Teclado extends Instrumento {
     private boolean tieneTeclasPesadas;
 
     public Teclado(int id, String codigo, String marca, String modelo, String estadoTrabajo, String condicion,
-            int diasEnTaller, int tarifaBase, int cantidadTeclas, boolean tieneTeclasPesadas) {
-        super(id, codigo, marca, modelo, estadoTrabajo, condicion, diasEnTaller, tarifaBase);
+            int diasEnTaller, int tarifaBase, int clienteId, String clienteRut, String clienteNombre,
+            String clienteApellido, String clienteTelefono, String clienteCorreo, int cantidadTeclas, boolean tieneTeclasPesadas) {
+        super(id, codigo, marca, modelo, estadoTrabajo, condicion, diasEnTaller, tarifaBase, clienteId, clienteRut,
+                clienteNombre, clienteApellido, clienteTelefono, clienteCorreo);
         this.cantidadTeclas = cantidadTeclas;
         this.tieneTeclasPesadas = tieneTeclasPesadas;
     }
 
     public Teclado(String codigo, String marca, String modelo, String estadoTrabajo, String condicion, int diasEnTaller,
-            int tarifaBase, int cantidadTeclas, boolean tieneTeclasPesadas) {
-        super(codigo, marca, modelo, estadoTrabajo, condicion, diasEnTaller, tarifaBase);
+            int tarifaBase, int clienteId, String clienteRut, String clienteNombre, String clienteApellido,
+            String clienteTelefono, String clienteCorreo, int cantidadTeclas, boolean tieneTeclasPesadas) {
+        super(codigo, marca, modelo, estadoTrabajo, condicion, diasEnTaller, tarifaBase, clienteId, clienteRut,
+                clienteNombre, clienteApellido, clienteTelefono, clienteCorreo);
         this.cantidadTeclas = cantidadTeclas;
         this.tieneTeclasPesadas = tieneTeclasPesadas;
     }

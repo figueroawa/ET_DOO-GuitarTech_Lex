@@ -2,6 +2,7 @@ package com.figueroawa.guitartech.controller;
 
 import java.util.ArrayList;
 
+import com.figueroawa.guitartech.model.Cliente;
 import com.figueroawa.guitartech.model.Guitarra;
 import com.figueroawa.guitartech.model.Instrumento;
 import com.figueroawa.guitartech.model.Percusion;
@@ -13,12 +14,13 @@ public class InstrumentoController {
     private InstrumentoRepositoryController repositorio = new InstrumentoRepository();
 
     // CREAR
-    public boolean registrarInstrumento(String codigo, String tipo, String marca, String modelo,
+    public boolean registrarInstrumento(ArrayList<Cliente> listaClientes, String clienteIdString, String codigo,
+            String tipo, String marca, String modelo,
             String estadoTrabajo, String condicion, String diasEnTallerString, String tarifaBaseString,
             String atributoUnico1, String atributoUnico2) {
 
         // Comprobación de nulls
-        if (codigo == null || tipo == null || marca == null || modelo == null
+        if (clienteIdString == null || codigo == null || tipo == null || marca == null || modelo == null
                 || estadoTrabajo == null | condicion == null
                 || diasEnTallerString == null || tarifaBaseString == null
                 || atributoUnico1 == null || atributoUnico2 == null) {
@@ -26,20 +28,27 @@ public class InstrumentoController {
         }
 
         // Comprobación de .isBlank()
-        if (codigo.isBlank() || tipo.isBlank() || marca.isBlank() || modelo.isBlank()
+        if (clienteIdString.isBlank() || codigo.isBlank() || tipo.isBlank() || marca.isBlank() || modelo.isBlank()
                 || estadoTrabajo.isBlank() || condicion.isBlank() || diasEnTallerString.isBlank()
                 || tarifaBaseString.isBlank() || atributoUnico1.isBlank() || atributoUnico2.isBlank()) {
+            return false;
         }
 
         try {
             // Conversión de código a int para comprobar que cumpla con formato LTH-000
             int codigoInt = Integer.parseInt(codigo);
 
+            int clienteId = Integer.parseInt(clienteIdString);
             int diasEnTaller = Integer.parseInt(diasEnTallerString);
             int tarifaBase = Integer.parseInt(tarifaBaseString);
 
+            // ID de cliente mayor a cero
+            if (clienteId <= 0) {
+                return false;
+            }
+
             // Código entre 1 y 999
-            if (codigoInt < 0 || codigoInt > 999) {
+            if (codigoInt < 1 || codigoInt > 999) {
                 return false;
             }
 
@@ -57,6 +66,20 @@ public class InstrumentoController {
                 codigo = new String("LTH-" + codigoInt);
             }
 
+            // Creación de objeto cliente
+            Cliente cli = null;
+            for (Cliente c : listaClientes) {
+                if (c.getId() == clienteId) {
+                    cli = c;
+                    break;
+                }
+            }
+
+            // Comprobar que hay un cliente con esa ID
+            if (cli == null) {
+                return false;
+            }
+
             // Crear objetos y agregar a repositorio
             switch (tipo) {
                 // Guitarra
@@ -65,6 +88,8 @@ public class InstrumentoController {
                     boolean requiereCambioCuerdas = atributoUnico2.equals("s");
                     Guitarra g = new Guitarra(codigo, marca.trim(), modelo.trim(), estadoTrabajo.trim(),
                             condicion.trim(), diasEnTaller, tarifaBase,
+                            cli.getId(), cli.getRut(), cli.getNombre(), cli.getApellido(), cli.getTelefono(),
+                            cli.getCorreoElectronico(),
                             cantidadCuerdas, requiereCambioCuerdas);
                     return repositorio.agregar(g);
                 // Teclado
@@ -73,14 +98,18 @@ public class InstrumentoController {
                     boolean tieneTeclasPesadas = atributoUnico2.equals("s");
                     Teclado t = new Teclado(codigo, marca.trim(), modelo.trim(), estadoTrabajo.trim(), condicion.trim(),
                             diasEnTaller, tarifaBase,
+                            cli.getId(), cli.getRut(), cli.getNombre(), cli.getApellido(), cli.getTelefono(),
+                            cli.getCorreoElectronico(),
                             cantidadTeclas, tieneTeclasPesadas);
                     return repositorio.agregar(t);
                 // Percusión
                 case "Percusión":
                     double diametroCm = Double.parseDouble(atributoUnico2);
                     Percusion p = new Percusion(codigo, marca.trim(), modelo.trim(), estadoTrabajo.trim(),
-                            condicion.trim(), diasEnTaller,
-                            tarifaBase, atributoUnico1.trim(), diametroCm);
+                            condicion.trim(), diasEnTaller, tarifaBase,
+                            cli.getId(), cli.getRut(), cli.getNombre(), cli.getApellido(), cli.getTelefono(),
+                            cli.getCorreoElectronico(),
+                            atributoUnico1.trim(), diametroCm);
                     return repositorio.agregar(p);
                 default:
                     return false;
@@ -98,7 +127,9 @@ public class InstrumentoController {
     }
 
     // ACTUALIZAR
-    public boolean actualizarInstrumento(int id, String codigo, String tipo, String marca, String modelo,
+    public boolean actualizarInstrumento(ArrayList<Cliente> listaClientes, int id, String clienteIdString,
+            String codigo, String tipo, String marca,
+            String modelo,
             String estadoTrabajo, String condicion, String diasEnTallerString, String tarifaBaseString,
             String atributoUnico1, String atributoUnico2) {
 
@@ -108,7 +139,7 @@ public class InstrumentoController {
         }
 
         // Comprobación de nulls
-        if (codigo == null || tipo == null || marca == null || modelo == null
+        if (clienteIdString == null || codigo == null || tipo == null || marca == null || modelo == null
                 || estadoTrabajo == null | condicion == null
                 || diasEnTallerString == null || tarifaBaseString == null
                 || atributoUnico1 == null || atributoUnico2 == null) {
@@ -116,16 +147,23 @@ public class InstrumentoController {
         }
 
         // Comprobación de .isBlank()
-        if (codigo.isBlank() || tipo.isBlank() || marca.isBlank() || modelo.isBlank()
+        if (clienteIdString.isBlank() || codigo.isBlank() || tipo.isBlank() || marca.isBlank() || modelo.isBlank()
                 || estadoTrabajo.isBlank() || condicion.isBlank() || diasEnTallerString.isBlank()
                 || tarifaBaseString.isBlank() || atributoUnico1.isBlank() || atributoUnico2.isBlank()) {
+            return false;
         }
         try {
             // Conversión de código a int para comprobar que cumpla con formato LTH-000
             int codigoInt = Integer.parseInt(codigo);
 
+            int clienteId = Integer.parseInt(clienteIdString);
             int diasEnTaller = Integer.parseInt(diasEnTallerString);
             int tarifaBase = Integer.parseInt(tarifaBaseString);
+
+            // ID de cliente mayor a cero
+            if (clienteId <= 0) {
+                return false;
+            }
 
             // Código entre 1 y 999
             if (codigoInt < 0 || codigoInt > 999) {
@@ -146,6 +184,20 @@ public class InstrumentoController {
                 codigo = new String("LTH-" + codigoInt);
             }
 
+            // Creación de objeto cliente
+            Cliente cli = null;
+            for (Cliente c : listaClientes) {
+                if (c.getId() == clienteId) {
+                    cli = c;
+                    break;
+                }
+            }
+
+            // Comprobar que hay un cliente con esa ID
+            if (cli == null) {
+                return false;
+            }
+
             // Crear objetos y actualizar en repositorio
             switch (tipo) {
                 // Guitarra
@@ -155,6 +207,8 @@ public class InstrumentoController {
                     Guitarra g = new Guitarra(id, codigo, marca.trim(), modelo.trim(), estadoTrabajo.trim(),
                             condicion.trim(), diasEnTaller,
                             tarifaBase,
+                            cli.getId(), cli.getRut(), cli.getNombre(), cli.getApellido(), cli.getTelefono(),
+                            cli.getCorreoElectronico(),
                             cantidadCuerdas, requiereCambioCuerdas);
                     return repositorio.actualizar(g);
                 // Teclado
@@ -163,14 +217,20 @@ public class InstrumentoController {
                     boolean tieneTeclasPesadas = atributoUnico2.equals("s");
                     Teclado t = new Teclado(id, codigo, marca.trim(), modelo.trim(), estadoTrabajo.trim(),
                             condicion.trim(), diasEnTaller,
-                            tarifaBase, cantidadTeclas, tieneTeclasPesadas);
+                            tarifaBase,
+                            cli.getId(), cli.getRut(), cli.getNombre(), cli.getApellido(), cli.getTelefono(),
+                            cli.getCorreoElectronico(),
+                            cantidadTeclas, tieneTeclasPesadas);
                     return repositorio.actualizar(t);
                 // Percusión
                 case "Percusión":
                     double diametroCm = Double.parseDouble(atributoUnico2);
                     Percusion p = new Percusion(id, codigo, marca.trim(), modelo.trim(), estadoTrabajo.trim(),
                             condicion.trim(), diasEnTaller,
-                            tarifaBase, tipo, diametroCm);
+                            tarifaBase,
+                            cli.getId(), cli.getRut(), cli.getNombre(), cli.getApellido(), cli.getTelefono(),
+                            cli.getCorreoElectronico(),
+                            atributoUnico1, diametroCm);
                     return repositorio.actualizar(p);
                 default:
                     return false;
