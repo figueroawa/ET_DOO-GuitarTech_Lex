@@ -63,23 +63,23 @@ public class InstrumentoDAO {
 
             int filasAfectadas = ps.executeUpdate();
             return filasAfectadas > 0;
-
-        } catch (SQLException e) {
-            System.out.println("Error al insertar instrumento: " + e);
-            return false;
         }
     }
 
     // LEER
     public ArrayList<Instrumento> listarTodos() throws SQLException {
         ArrayList<Instrumento> lista = new ArrayList<>();
-        String sql = "SELECT I.*, C.* FROM INSTRUMENTO I JOIN CLIENTE C ON I.ID_CLIENTE = C.ID ORDER BY I.ID";
+        String sql = "SELECT I.ID AS INSTRUMENTO_ID, "
+                + "I.ID_CLIENTE, I.CODIGO, I.TIPO, I.MARCA, I.MODELO, I.ESTADO_TRABAJO, I.CONDICION, I.DIAS_EN_TALLER, I.TARIFA_BASE, "
+                + "I.CANTIDAD_CUERDAS, I.REQUIERE_CAMBIO_CUERDAS, I.CANTIDAD_TECLAS, I.TIENE_TECLAS_PESADAS,  I.TIPO_PERCUSION, I.DIAMETRO_CM, "
+                + "C.RUT, C.NOMBRE, C.APELLIDO, C.TELEFONO, C.CORREO_ELECTRONICO "
+                + "FROM INSTRUMENTO I JOIN CLIENTE C ON I.ID_CLIENTE = C.ID ORDER BY I.ID";
 
         try (Connection conn = Conexion.obtenerConexion();
                 PreparedStatement ps = conn.prepareStatement(sql);
                 ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
-                int id = rs.getInt("ID");
+                int id = rs.getInt("INSTRUMENTO_ID");
                 String codigo = rs.getString("CODIGO");
                 String marca = rs.getString("MARCA");
                 String modelo = rs.getString("MODELO");
@@ -98,23 +98,20 @@ public class InstrumentoDAO {
 
                 if (tipo.equals("Guitarra")) {
                     lista.add(new Guitarra(id, codigo, marca, modelo, estado, condicion, dias, tarifa,
-                        clienteId, clienteRut, clienteNombre, clienteApellido, clienteTelefono, clienteCorreo,
+                            clienteId, clienteRut, clienteNombre, clienteApellido, clienteTelefono, clienteCorreo,
                             rs.getInt("CANTIDAD_CUERDAS"), rs.getInt("REQUIERE_CAMBIO_CUERDAS") == 1));
                 } else if (tipo.equals("Teclado")) {
                     lista.add(new Teclado(id, codigo, marca, modelo, estado, condicion, dias, tarifa,
-                        clienteId, clienteRut, clienteNombre, clienteApellido, clienteTelefono, clienteCorreo,
+                            clienteId, clienteRut, clienteNombre, clienteApellido, clienteTelefono, clienteCorreo,
                             rs.getInt("CANTIDAD_TECLAS"), rs.getInt("TIENE_TECLAS_PESADAS") == 1));
                 } else {
                     lista.add(new Percusion(id, codigo, marca, modelo, estado, condicion, dias, tarifa,
-                        clienteId, clienteRut, clienteNombre, clienteApellido, clienteTelefono, clienteCorreo,
+                            clienteId, clienteRut, clienteNombre, clienteApellido, clienteTelefono, clienteCorreo,
                             rs.getString("TIPO_PERCUSION"), rs.getDouble("DIAMETRO_CM")));
                 }
-
             }
-        } catch (SQLException e) {
-            System.err.println("Error al leer datos en SQL: " + e);
         }
-        return lista; 
+        return lista;
     }
 
     // ACTUALIZAR
@@ -138,10 +135,6 @@ public class InstrumentoDAO {
 
             int filasAfectadas = ps.executeUpdate();
             return filasAfectadas > 0;
-
-        } catch (SQLException e) {
-            System.out.println("Error al actualizar instrumento: " + e);
-            return false;
         }
     }
 
@@ -153,9 +146,6 @@ public class InstrumentoDAO {
             ps.setInt(1, id);
             int filasAfectadas = ps.executeUpdate();
             return filasAfectadas > 0;
-        } catch (SQLException e) {
-            System.out.println("Error al eliminar instrumento: " + e);
-            return false;
         }
     }
 }

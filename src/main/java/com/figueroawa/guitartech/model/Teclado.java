@@ -1,6 +1,6 @@
 package com.figueroawa.guitartech.model;
 
-public class Teclado extends Instrumento implements GenerarDetalle {
+public class Teclado extends Instrumento {
     private int cantidadTeclas;
     private boolean tieneTeclasPesadas;
 
@@ -29,6 +29,7 @@ public class Teclado extends Instrumento implements GenerarDetalle {
         return costo;
     }
 
+    @Override
     public String generarDetalle() {
         if (isTieneTeclasPesadas()) {
             return getCantidadTeclas() + " teclas, tiene teclas pesadas";
@@ -37,6 +38,7 @@ public class Teclado extends Instrumento implements GenerarDetalle {
         }
     }
 
+    @Override
     public String getTipo() {
         return "Teclado";
     }

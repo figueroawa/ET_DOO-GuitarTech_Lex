@@ -1,5 +1,5 @@
 package com.figueroawa.guitartech.model;
 
-interface GenerarDetalle {
+public interface GenerarDetalle {
     abstract public String generarDetalle();
 }

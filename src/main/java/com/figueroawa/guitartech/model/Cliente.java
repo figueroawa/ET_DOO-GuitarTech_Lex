@@ -1,12 +1,12 @@
 package com.figueroawa.guitartech.model;
 
 public class Cliente {
-    int id;
-    String rut;
-    String nombre;
-    String apellido;
-    String telefono;
-    String correoElectronico;
+    private int id;
+    private String rut;
+    private String nombre;
+    private String apellido;
+    private String telefono;
+    private String correoElectronico;
 
     //CONSTRUCTOR CON ID
     public Cliente(int id, String rut, String nombre, String apellido, String telefono, String correoElectronico  ) {

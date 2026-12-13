@@ -1,10 +1,6 @@
 package com.figueroawa.guitartech.view;
 
-import java.util.ArrayList;
-
-import com.figueroawa.guitartech.controller.ClienteController;
 import com.figueroawa.guitartech.controller.InstrumentoController;
-import com.figueroawa.guitartech.model.Cliente;
 import com.figueroawa.guitartech.model.Guitarra;
 import com.figueroawa.guitartech.model.Instrumento;
 import com.figueroawa.guitartech.model.Percusion;
@@ -32,9 +28,7 @@ import javafx.util.Callback;
 
 public class TallerView {
     private InstrumentoController controller;
-    private ClienteController clienteController;
     private ClienteView clienteView;
-    private ArrayList<Cliente> listaClientes;
     private TableView<Instrumento> tablaInstrumentos;
 
     // Controles formulario
@@ -81,7 +75,6 @@ public class TallerView {
 
     public TallerView() {
         this.controller = new InstrumentoController();
-        this.clienteController = new ClienteController();
         this.clienteView = new ClienteView();
     }
 
@@ -396,17 +389,12 @@ public class TallerView {
     }
 
     public void cargarDatosEnTabla() {
-        cargarDatosClientes();
         ObservableList<Instrumento> datos = FXCollections.observableArrayList(controller.obtenerInstrumentos());
         if (datos.isEmpty()) {
             lblEstado.setText(
-                    "Error: No se encontraron datos en la tabla. Verifica que la conexión SQL funcione correctamente.");
+                    "Error: No se encontraron datos en la tabla. Verifica que la conexión SQL funcione correctamente y las tablas contengan datos.");
         }
         tablaInstrumentos.setItems(datos);
-    }
-
-    public void cargarDatosClientes() {
-        listaClientes = clienteController.obtenerClientes();
     }
 
     // Cambia la visibilidad de los subpaneles según corresponda
@@ -458,7 +446,9 @@ public class TallerView {
         chkTeclasPesadas.setSelected(false);
         txtDiametro.clear();
         cmbTipoPercusion.setValue("Batería");
+        lblEstado.setText("");
         tablaInstrumentos.getSelectionModel().clearSelection();
+        estadoTrabajo = null;
         tipoEnFila = null;
         diasEnTallerString = null;
     }
@@ -469,27 +459,27 @@ public class TallerView {
 
         switch (tipo) {
             case "Guitarra":
-                String requiereCambioCuerdasString = new String("n");
+                String requiereCambioCuerdasString = "n";
                 if (chkCambioCuerdas.isSelected()) {
-                    requiereCambioCuerdasString = new String("s");
+                    requiereCambioCuerdasString = "s";
                 }
-                exito = controller.registrarInstrumento(listaClientes, txtClienteId.getText(), txtCodigo.getText(),
+                exito = controller.registrarInstrumento(txtClienteId.getText(), txtCodigo.getText(),
                         "Guitarra", txtMarca.getText(),
                         txtModelo.getText(), "Recibido", cmbCondicion.getValue(), "0", txtTarifa.getText(),
                         txtCantidadCuerdas.getText(), requiereCambioCuerdasString);
                 break;
             case "Teclado":
-                String tieneTeclasPesadasString = new String("n");
+                String tieneTeclasPesadasString = "n";
                 if (chkTeclasPesadas.isSelected()) {
-                    tieneTeclasPesadasString = new String("s");
+                    tieneTeclasPesadasString = "s";
                 }
-                exito = controller.registrarInstrumento(listaClientes, txtClienteId.getText(), txtCodigo.getText(),
+                exito = controller.registrarInstrumento(txtClienteId.getText(), txtCodigo.getText(),
                         "Teclado", txtMarca.getText(),
                         txtModelo.getText(), "Recibido", cmbCondicion.getValue(), "0", txtTarifa.getText(),
                         txtCantidadTeclas.getText(), tieneTeclasPesadasString);
                 break;
             case "Percusión":
-                exito = controller.registrarInstrumento(listaClientes, txtClienteId.getText(), txtCodigo.getText(),
+                exito = controller.registrarInstrumento(txtClienteId.getText(), txtCodigo.getText(),
                         "Percusión", txtMarca.getText(),
                         txtModelo.getText(), "Recibido", cmbCondicion.getValue(), "0", txtTarifa.getText(),
                         cmbTipoPercusion.getValue(), txtDiametro.getText());
@@ -526,6 +516,12 @@ public class TallerView {
         // guardado en estadoTrabajo y asigna a estadoAlActualizar el siguiente estado
         // en el orden.
         // Si estadoTrabajo es "Entregado", previene cambios al registro.
+
+        if (estadoTrabajo.equals("Entregado")) {
+            lblEstado.setText("Error: No puedes editar el registro de un instrumento ya entregado.");
+            return;
+        }
+
         String estadoAlActualizar;
         if (!chkEstado.isSelected()) {
             estadoAlActualizar = estadoTrabajo;
@@ -538,17 +534,17 @@ public class TallerView {
         } else if (estadoTrabajo.equals("Listo para entrega")) {
             estadoAlActualizar = "Entregado";
         } else {
-            lblEstado.setText("Error: No puedes editar el registro de un instrumento ya entregado.");
+            lblEstado.setText("Error: Estado inválido.");
             return;
         }
 
         switch (tipo) {
             case "Guitarra":
-                String requiereCambioCuerdasString = new String("n");
+                String requiereCambioCuerdasString = "n";
                 if (chkCambioCuerdas.isSelected()) {
-                    requiereCambioCuerdasString = new String("s");
+                    requiereCambioCuerdasString = "s";
                 }
-                exito = controller.actualizarInstrumento(listaClientes, idSeleccionado, txtClienteId.getText(),
+                exito = controller.actualizarInstrumento(idSeleccionado, txtClienteId.getText(),
                         txtCodigo.getText(), "Guitarra",
                         txtMarca.getText(),
                         txtModelo.getText(), estadoAlActualizar, cmbCondicion.getValue(), diasEnTallerString,
@@ -556,11 +552,11 @@ public class TallerView {
                         txtCantidadCuerdas.getText(), requiereCambioCuerdasString);
                 break;
             case "Teclado":
-                String tieneTeclasPesadasString = new String("n");
+                String tieneTeclasPesadasString = "n";
                 if (chkTeclasPesadas.isSelected()) {
-                    tieneTeclasPesadasString = new String("s");
+                    tieneTeclasPesadasString = "s";
                 }
-                exito = controller.actualizarInstrumento(listaClientes, idSeleccionado, txtClienteId.getText(),
+                exito = controller.actualizarInstrumento(idSeleccionado, txtClienteId.getText(),
                         txtCodigo.getText(), "Teclado",
                         txtMarca.getText(),
                         txtModelo.getText(), estadoAlActualizar, cmbCondicion.getValue(), diasEnTallerString,
@@ -568,7 +564,7 @@ public class TallerView {
                         txtCantidadTeclas.getText(), tieneTeclasPesadasString);
                 break;
             case "Percusión":
-                exito = controller.actualizarInstrumento(listaClientes, idSeleccionado, txtClienteId.getText(),
+                exito = controller.actualizarInstrumento(idSeleccionado, txtClienteId.getText(),
                         txtCodigo.getText(), "Percusión",
                         txtMarca.getText(),
                         txtModelo.getText(), estadoAlActualizar, cmbCondicion.getValue(), diasEnTallerString,

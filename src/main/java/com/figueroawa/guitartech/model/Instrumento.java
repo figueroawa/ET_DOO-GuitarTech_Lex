@@ -1,6 +1,6 @@
 package com.figueroawa.guitartech.model;
 
-public abstract class Instrumento {
+public abstract class Instrumento implements GenerarDetalle {
     private int id;
     private String codigo;
     private String marca;
@@ -59,8 +59,6 @@ public abstract class Instrumento {
     abstract public int calcularCostoServicio();
 
     abstract public String getTipo();
-
-    abstract public String generarDetalle();
 
     public int getId() {
         return id;
@@ -128,7 +126,7 @@ public abstract class Instrumento {
     }
 
     public String getCostoServicio() {
-        return new String("$" + calcularCostoServicio());
+        return "$" + calcularCostoServicio();
     }
 
     public String getDetalle() {

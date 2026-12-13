@@ -1,6 +1,6 @@
 package com.figueroawa.guitartech.model;
 
-public class Percusion extends Instrumento implements GenerarDetalle {
+public class Percusion extends Instrumento {
     private String tipoPercusion;
     private double diametroCm;
 
@@ -31,10 +31,12 @@ public class Percusion extends Instrumento implements GenerarDetalle {
         return costo;
     }
 
+    @Override
     public String generarDetalle() {
-        return getTipoPercusion() + ", " + getDiametroCm() + "cm de diámetro.";
+        return getTipoPercusion() + ", " + getDiametroCm() + " cm de diámetro";
     }
 
+    @Override
     public String getTipo() {
         return "Percusión";
     }

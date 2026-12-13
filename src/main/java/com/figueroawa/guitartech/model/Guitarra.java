@@ -1,6 +1,6 @@
 package com.figueroawa.guitartech.model;
 
-public class Guitarra extends Instrumento implements GenerarDetalle {
+public class Guitarra extends Instrumento {
     private int cantidadCuerdas;
     private boolean requiereCambioCuerdas;
 
@@ -30,6 +30,7 @@ public class Guitarra extends Instrumento implements GenerarDetalle {
         return costo;
     }
 
+    @Override
     public String generarDetalle() {
         if (isRequiereCambioCuerdas()) {
             return getCantidadCuerdas() + " cuerdas, requiere cambio de cuerdas";
@@ -38,6 +39,7 @@ public class Guitarra extends Instrumento implements GenerarDetalle {
         }
     }
 
+    @Override
     public String getTipo() {
         return "Guitarra";
     }

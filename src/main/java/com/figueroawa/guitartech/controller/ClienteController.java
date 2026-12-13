@@ -6,42 +6,46 @@ import com.figueroawa.guitartech.model.Cliente;
 import com.figueroawa.guitartech.repository.ClienteRepository;
 import com.figueroawa.guitartech.repository.ClienteRepositoryController;
 
-
 public class ClienteController {
     private ClienteRepositoryController repositorio = new ClienteRepository();
 
     // CREAR
-    public boolean registrarCliente(String run, String nombre, String apellido, String telefono,
+    public boolean registrarCliente(String rut, String nombre, String apellido, String telefono,
             String correo) {
 
         // Comprobación de nulls
-        if (run == null || nombre == null || apellido == null || telefono == null
+        if (rut == null || nombre == null || apellido == null || telefono == null
                 || correo == null) {
             return false;
         }
 
         // Comprobación de .isBlank()
-        if (run.isBlank() || nombre.isBlank() || apellido.isBlank() || telefono.isBlank()
+        if (rut.isBlank() || nombre.isBlank() || apellido.isBlank() || telefono.isBlank()
                 || correo.isBlank()) {
             return false;
         }
 
         try {
-            Cliente c = new Cliente(run, nombre, apellido, telefono, correo);
+            Cliente c = new Cliente(rut.trim(), nombre.trim(), apellido.trim(), telefono.trim(), correo.trim());
             return repositorio.agregar(c);
         } catch (Exception e) {
-            System.out.println("Error al registrar Cliente: " + e);
+            System.out.println("Error al registrar cliente: " + e);
             return false;
         }
     }
 
     // LEER
     public ArrayList<Cliente> obtenerClientes() {
-        return repositorio.obtenerTodos();
+        try {
+            return repositorio.obtenerTodos();
+        } catch (Exception e) {
+            System.out.println("Error al obtener los clientes: " + e);
+            return new ArrayList<>();
+        }
     }
 
     // ACTUALIZAR
-    public boolean actualizarCliente(int id, String run, String nombre, String apellido, String telefono,
+    public boolean actualizarCliente(int id, String rut, String nombre, String apellido, String telefono,
             String correo) {
 
         // Comprobar que id sea mayor a 0
@@ -49,20 +53,21 @@ public class ClienteController {
             return false;
         }
         // Comprobación de nulls
-        if (run == null || nombre == null || apellido == null || telefono == null
+        if (rut == null || nombre == null || apellido == null || telefono == null
                 || correo == null) {
             return false;
         }
 
         // Comprobación de .isBlank()
-        if (run.isBlank() || nombre.isBlank() || apellido.isBlank() || telefono.isBlank()
+        if (rut.isBlank() || nombre.isBlank() || apellido.isBlank() || telefono.isBlank()
                 || correo.isBlank()) {
             return false;
         }
         try {
-        Cliente c = new Cliente(id, run.trim(), nombre.trim(), apellido.trim(), telefono.trim(), correo.trim());
+            Cliente c = new Cliente(id, rut.trim(), nombre.trim(), apellido.trim(), telefono.trim(), correo.trim());
             return repositorio.actualizar(c);
         } catch (Exception e) {
+            System.out.println("Error al actualizar cliente: " + e);
             return false;
         }
     }
@@ -73,6 +78,11 @@ public class ClienteController {
             return false;
         }
 
-        return repositorio.eliminar(id);
+        try {
+            return repositorio.eliminar(id);
+        } catch (Exception e) {
+            System.out.println("Error al eliminar el cliente: " + e);
+            return false;
+        }
     }
 }

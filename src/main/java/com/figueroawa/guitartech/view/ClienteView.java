@@ -52,7 +52,7 @@ public class ClienteView {
     }
 
     public VBox crearPanelFormulario() {
-        Label lblTitulo = new Label("GuitarTechLex");
+        Label lblTitulo = new Label("GuitarTech Lex");
         lblTitulo.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
 
         Label lblSubTitulo = new Label("Gestión de clientes");
@@ -96,8 +96,8 @@ public class ClienteView {
                 new Label("Rut"), txtRut,
                 new Label("Nombre"), txtNombre,
                 new Label("Apellido"), txtApellido,
-                new Label("Télefono"), txtTelefono,
-                new Label("Correo Electronico"), txtCorreo,
+                new Label("Teléfono"), txtTelefono,
+                new Label("Correo electrónico"), txtCorreo,
                 filaBotones, lblEstado);
 
         panel.setPrefWidth(330);
@@ -114,7 +114,7 @@ public class ClienteView {
 
         TableColumn<Cliente, Integer> colId = new TableColumn<>("ID");
         colId.setCellValueFactory(new PropertyValueFactory<>("id"));
-        colId.setPrefWidth(30);
+        colId.setPrefWidth(50);
 
         TableColumn<Cliente, String> colRut = new TableColumn<>("Rut");
         colRut.setCellValueFactory(new PropertyValueFactory<>("rut"));
