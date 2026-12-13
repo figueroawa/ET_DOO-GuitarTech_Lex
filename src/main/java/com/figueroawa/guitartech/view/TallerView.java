@@ -91,7 +91,7 @@ public class TallerView {
         rootInstrumentos.setPadding(new Insets(15));
 
         cargarDatosEnTabla();
-        
+
         Tab tabInstrumentos = new Tab("Instrumentos", rootInstrumentos);
 
         Tab tabCliente = new Tab("Clientes", clienteView.crearPanel());
@@ -106,7 +106,7 @@ public class TallerView {
             cargarDatosEnTabla();
         });
 
-        return new Scene(root, 1200, 680);
+        return new Scene(root, 1280, 720);
     }
 
     public VBox crearPanelFormulario() {
@@ -228,7 +228,6 @@ public class TallerView {
     }
 
     public VBox crearPanelTabla() {
-        // TODO: añadir datos del cliente a la tabla
         Label lblSubtitulo = new Label("Instrumentos registrados en el taller");
         lblSubtitulo.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
 
@@ -338,11 +337,11 @@ public class TallerView {
         // Datos del cliente
         TableColumn<Instrumento, Integer> colClienteId = new TableColumn<>("ID del cliente");
         colClienteId.setCellValueFactory(new PropertyValueFactory<>("clienteId"));
-        colClienteId.setPrefWidth(120);
+        colClienteId.setPrefWidth(80);
 
         TableColumn<Instrumento, String> colClienteRut = new TableColumn<>("RUT");
         colClienteRut.setCellValueFactory(new PropertyValueFactory<>("clienteRut"));
-        colClienteRut.setPrefWidth(150);
+        colClienteRut.setPrefWidth(80);
 
         TableColumn<Instrumento, String> colClienteNombre = new TableColumn<>("Nombre");
         colClienteNombre.setCellValueFactory(new PropertyValueFactory<>("clienteNombreApellido"));
@@ -520,7 +519,7 @@ public class TallerView {
             cargarDatosEnTabla();
             lblEstado.setText("Instrumento registrado correctamente en el taller.");
         } else {
-            lblEstado.setText("Error: Llena todos los campos y usa tipos de datos apropiados.");
+            lblEstado.setText("Error: Por favor llena todos los campos con datos válidos.");
         }
     }
 
@@ -532,7 +531,7 @@ public class TallerView {
             lblEstado.setText("Selecciona primero un instrumento en la tabla.");
             return;
         }
-        
+
         // Comprueba que el tipo en el ComboBox y el tipo del objeto seleccionado
         // coinciden para prevenir cambios de tipo
         if (!tipo.equals(tipoEnFila)) {
@@ -580,7 +579,7 @@ public class TallerView {
             limpiarFormulario();
             cargarDatosEnTabla();
         } else {
-            lblEstado.setText("Error al acutalizar los datos.");
+            lblEstado.setText("Error al actualizar los datos.");
         }
 
     }
@@ -594,11 +593,11 @@ public class TallerView {
         boolean exito = controller.eliminarInstrumento(idSeleccionado);
 
         if (exito) {
-            lblEstado.setText("Instrumento eliminado del taller.");
+            lblEstado.setText("Instrumento ID #" + idSeleccionado + " eliminado del taller.");
             limpiarFormulario();
             cargarDatosEnTabla();
         } else {
-            lblEstado.setText("No se pudo eliminar el instrumento.");
+            lblEstado.setText("Error al eliminar el instrumento ID #" + idSeleccionado + ". Consulta los registros de Oracle.");
         }
     }
 }

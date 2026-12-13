@@ -1,6 +1,5 @@
 package com.figueroawa.guitartech.view;
 
-
 import com.figueroawa.guitartech.controller.ClienteController;
 import com.figueroawa.guitartech.model.Cliente;
 
@@ -21,7 +20,7 @@ public class ClienteView {
     private ClienteController controller;
     private TableView<Cliente> tablaClientes;
 
-    //Controles Formulario
+    // Controles Formulario
     private TextField txtRut;
     private TextField txtNombre;
     private TextField txtApellido;
@@ -33,11 +32,11 @@ public class ClienteView {
     // Guarda ID de la fila seleccionada en la tabla, sin selección es -1
     private int idSeleccionado = -1;
 
-    public ClienteView(){
+    public ClienteView() {
         this.controller = new ClienteController();
     }
-    
-    public HBox crearPanel(){
+
+    public HBox crearPanel() {
 
         VBox panelTabla = crearPanelTabla();
         VBox panelFormulario = crearPanelFormulario();
@@ -52,7 +51,7 @@ public class ClienteView {
         return root;
     }
 
-    public VBox crearPanelFormulario(){
+    public VBox crearPanelFormulario() {
         Label lblTitulo = new Label("GuitarTechLex");
         lblTitulo.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
 
@@ -73,7 +72,7 @@ public class ClienteView {
 
         txtCorreo = new TextField();
         txtCorreo.setPromptText("Ej: hachimakidev@gmail.com");
-        
+
         Button btnGuardar = new Button("Guardar");
         Button btnActualizar = new Button("Actualizar");
         Button btnEliminar = new Button("Eliminar");
@@ -93,14 +92,13 @@ public class ClienteView {
         lblEstado = new Label("");
         lblEstado.setWrapText(true);
 
-        VBox panel = new VBox(8, lblTitulo, lblSubTitulo, 
-            new Label("Rut"), txtRut,
-            new Label("Nombre"),txtNombre,
-            new Label("Apellido"),txtApellido,
-            new Label("Télefono"),txtTelefono,
-            new Label("Correo Electronico"),txtCorreo,
-            filaBotones
-        );
+        VBox panel = new VBox(8, lblTitulo, lblSubTitulo,
+                new Label("Rut"), txtRut,
+                new Label("Nombre"), txtNombre,
+                new Label("Apellido"), txtApellido,
+                new Label("Télefono"), txtTelefono,
+                new Label("Correo Electronico"), txtCorreo,
+                filaBotones, lblEstado);
 
         panel.setPrefWidth(330);
         panel.setMinWidth(330);
@@ -108,7 +106,7 @@ public class ClienteView {
 
     }
 
-    public VBox crearPanelTabla(){
+    public VBox crearPanelTabla() {
         Label lblSubTitulo = new Label("Clientes registrados en el taller");
         lblSubTitulo.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
 
@@ -129,7 +127,7 @@ public class ClienteView {
         TableColumn<Cliente, String> colApellido = new TableColumn<>("Apellido");
         colApellido.setCellValueFactory(new PropertyValueFactory<>("apellido"));
         colApellido.setPrefWidth(130);
-        
+
         TableColumn<Cliente, String> colTelefono = new TableColumn<>("Teléfono");
         colTelefono.setCellValueFactory(new PropertyValueFactory<>("telefono"));
         colTelefono.setPrefWidth(130);
@@ -164,10 +162,14 @@ public class ClienteView {
     public void cargarDatosEnTabla() {
         ObservableList<Cliente> datos = FXCollections.observableArrayList(controller.obtenerClientes());
         tablaClientes.setItems(datos);
+        if (datos.isEmpty()) {
+            lblEstado.setText(
+                    "Error: No se encontraron clientes en la tabla. Verifica que la conexión SQL funcione correctamente.");
+        }
     }
 
-    private void limpiarFormulario(){
-        idSeleccionado =-1;
+    private void limpiarFormulario() {
+        idSeleccionado = -1;
         txtRut.clear();
         txtNombre.clear();
         txtApellido.clear();
@@ -176,44 +178,47 @@ public class ClienteView {
         tablaClientes.getSelectionModel().clearSelection();
     }
 
-    private void accionGuardar(){
-        boolean exito = controller.registrarCliente(txtRut.getText(), txtNombre.getText(), txtApellido.getText(), txtTelefono.getText(), txtCorreo.getText());
+    private void accionGuardar() {
+        boolean exito = controller.registrarCliente(txtRut.getText(), txtNombre.getText(), txtApellido.getText(),
+                txtTelefono.getText(), txtCorreo.getText());
         if (exito) {
             limpiarFormulario();
             cargarDatosEnTabla();
             lblEstado.setText("Cliente registrado correctamente");
-        }else{
-            lblEstado.setText("Error. por favor llena todos los campos con datos válidos.");
+        } else {
+            lblEstado.setText("Error: Por favor llena todos los campos con datos válidos.");
         }
     }
 
-    private void accionActualizar(){
+    private void accionActualizar() {
         if (idSeleccionado == -1) {
-            lblEstado.setText("Error, por favor seleccione un ID.");
+            lblEstado.setText("Selecciona primero un cliente en la tabla.");
             return;
         }
-        boolean exito = controller.actualizarCliente(idSeleccionado, txtRut.getText(), txtNombre.getText(), txtApellido.getText(), txtTelefono.getText(), txtCorreo.getText());
-           if (exito) {
+        boolean exito = controller.actualizarCliente(idSeleccionado, txtRut.getText(), txtNombre.getText(),
+                txtApellido.getText(), txtTelefono.getText(), txtCorreo.getText());
+        if (exito) {
             lblEstado.setText("Cliente ID: #" + idSeleccionado + " actualizado correctamente");
             limpiarFormulario();
             cargarDatosEnTabla();
-        }else{
+        } else {
             lblEstado.setText("Error al actualizar los datos del cliente ID: #" + idSeleccionado);
         }
     }
 
-    private void accionEliminar(){
-       if (idSeleccionado == -1) {
-            lblEstado.setText("Error, por favor seleccione un ID.");
+    private void accionEliminar() {
+        if (idSeleccionado == -1) {
+            lblEstado.setText("Selecciona primero un cliente en la tabla.");
             return;
         }
         boolean exito = controller.eliminarCliente(idSeleccionado);
-           if (exito) {
+        if (exito) {
             lblEstado.setText("Cliente eliminado");
             limpiarFormulario();
             cargarDatosEnTabla();
-        }else{
-            lblEstado.setText("Error al eliminar el cliente ID: #" + idSeleccionado);
-        } 
+        } else {
+            lblEstado.setText(
+                    "Error al eliminar el cliente ID: #" + idSeleccionado + ". Consulta los registros de Oracle.");
+        }
     }
 }
