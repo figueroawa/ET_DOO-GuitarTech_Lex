@@ -22,7 +22,7 @@ public class ClienteDAO {
 
     //CREAR
     public boolean insertar(Cliente cli) throws SQLException {
-        String sql = "INSERT INTO CLIENTE (RUT, NOMBRE, APELLIDO, TELEFONO, CORREO_ELECTRONICO"
+        String sql = "INSERT INTO CLIENTE (RUT, NOMBRE, APELLIDO, TELEFONO, CORREO_ELECTRONICO) "
                 + "VALUES (?, ?, ?, ?, ?)";
         try (Connection conn = Conexion.obtenerConexion(); PreparedStatement ps = conn.prepareStatement(sql)) {
             llenarDatos(ps, cli);

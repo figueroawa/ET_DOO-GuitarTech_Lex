@@ -18,6 +18,8 @@ import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.Tab;
+import javafx.scene.control.TabPane;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -31,6 +33,7 @@ import javafx.util.Callback;
 public class TallerView {
     private InstrumentoController controller;
     private ClienteController clienteController;
+    private ClienteView clienteView;
     private ArrayList<Cliente> listaClientes;
     private TableView<Instrumento> tablaInstrumentos;
 
@@ -75,6 +78,7 @@ public class TallerView {
     public TallerView() {
         this.controller = new InstrumentoController();
         this.clienteController = new ClienteController();
+        this.clienteView = new ClienteView();
     }
 
     public Scene crearEscena() {
@@ -83,10 +87,24 @@ public class TallerView {
 
         HBox.setHgrow(panelTabla, Priority.ALWAYS);
 
-        HBox root = new HBox(20, panelFormulario, panelTabla);
-        root.setPadding(new Insets(15));
+        HBox rootInstrumentos = new HBox(20, panelFormulario, panelTabla);
+        rootInstrumentos.setPadding(new Insets(15));
 
         cargarDatosEnTabla();
+        
+        Tab tabInstrumentos = new Tab("Instrumentos", rootInstrumentos);
+
+        Tab tabCliente = new Tab("Clientes", clienteView.crearPanel());
+
+        tabInstrumentos.setClosable(false);
+        tabCliente.setClosable(false);
+
+        TabPane root = new TabPane(tabInstrumentos, tabCliente);
+
+        root.getSelectionModel().selectedItemProperty().addListener((obs, anterior, seleccionada) -> {
+            limpiarFormulario();
+            cargarDatosEnTabla();
+        });
 
         return new Scene(root, 1200, 680);
     }

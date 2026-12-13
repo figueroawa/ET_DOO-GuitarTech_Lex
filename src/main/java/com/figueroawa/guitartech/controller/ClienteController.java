@@ -23,6 +23,7 @@ public class ClienteController {
         // Comprobación de .isBlank()
         if (run.isBlank() || nombre.isBlank() || apellido.isBlank() || telefono.isBlank()
                 || correo.isBlank()) {
+            return false;
         }
 
         try {
@@ -56,6 +57,7 @@ public class ClienteController {
         // Comprobación de .isBlank()
         if (run.isBlank() || nombre.isBlank() || apellido.isBlank() || telefono.isBlank()
                 || correo.isBlank()) {
+            return false;
         }
         try {
         Cliente c = new Cliente(id, run.trim(), nombre.trim(), apellido.trim(), telefono.trim(), correo.trim());
