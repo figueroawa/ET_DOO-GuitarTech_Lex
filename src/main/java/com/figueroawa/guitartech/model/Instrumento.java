@@ -60,6 +60,8 @@ public abstract class Instrumento {
 
     abstract public String getTipo();
 
+    abstract public String generarDetalle();
+
     public int getId() {
         return id;
     }
@@ -92,11 +94,6 @@ public abstract class Instrumento {
         return tarifaBase;
     }
 
-    // Devuelve la tarifa base como un string con "$" al principio
-    public String getTarifaBaseSignoPeso() {
-        return new String("$" + getTarifaBase());
-    }
-
     public int getClienteId() {
         return clienteId;
     }
@@ -123,5 +120,18 @@ public abstract class Instrumento {
 
     public String getClienteNombreApellido() {
         return clienteNombre + " " + clienteApellido;
+    }
+
+    // Métodos adicionales para obtener información desde el TableView
+    public String getTarifaBaseSignoPeso() {
+        return "$" + getTarifaBase();
+    }
+
+    public String getCostoServicio() {
+        return new String("$" + calcularCostoServicio());
+    }
+
+    public String getDetalle() {
+        return generarDetalle();
     }
 }

@@ -254,6 +254,10 @@ public class TallerView {
         colModelo.setCellValueFactory(new PropertyValueFactory<>("modelo"));
         colModelo.setPrefWidth(120);
 
+        TableColumn<Instrumento, String> colDetalle = new TableColumn<>("Detalle");
+        colDetalle.setCellValueFactory(new PropertyValueFactory<>("detalle"));
+        colDetalle.setPrefWidth(280);
+
         TableColumn<Instrumento, String> colEstadoTrabajo = new TableColumn<>("Estado del trabajo");
         colEstadoTrabajo.setCellValueFactory(new PropertyValueFactory<>("estadoTrabajo"));
         colEstadoTrabajo.setPrefWidth(150);
@@ -310,29 +314,9 @@ public class TallerView {
         colTarifaBase.setCellValueFactory(new PropertyValueFactory<>("tarifaBaseSignoPeso"));
         colTarifaBase.setPrefWidth(90);
 
-        TableColumn<Instrumento, Integer> colCantidadCuerdas = new TableColumn<>("Cantidad de cuerdas");
-        colCantidadCuerdas.setCellValueFactory(new PropertyValueFactory<>("cantidadCuerdas"));
-        colCantidadCuerdas.setPrefWidth(150);
-
-        TableColumn<Instrumento, String> colRequiereCambioCuerdas = new TableColumn<>("Requiere cambio de cuerdas");
-        colRequiereCambioCuerdas.setCellValueFactory(new PropertyValueFactory<>("requiereCambioCuerdasString"));
-        colRequiereCambioCuerdas.setPrefWidth(210);
-
-        TableColumn<Instrumento, Integer> colCantidadTeclas = new TableColumn<>("Cantidad de teclas");
-        colCantidadTeclas.setCellValueFactory(new PropertyValueFactory<>("cantidadTeclas"));
-        colCantidadTeclas.setPrefWidth(130);
-
-        TableColumn<Instrumento, String> colTieneTeclasPesadas = new TableColumn<>("Tiene teclas pesadas");
-        colTieneTeclasPesadas.setCellValueFactory(new PropertyValueFactory<>("tieneTeclasPesadasString"));
-        colTieneTeclasPesadas.setPrefWidth(150);
-
-        TableColumn<Instrumento, String> colTipoPercusion = new TableColumn<>("Tipo de percusión");
-        colTipoPercusion.setCellValueFactory(new PropertyValueFactory<>("tipoPercusion"));
-        colTipoPercusion.setPrefWidth(150);
-
-        TableColumn<Instrumento, Double> colDiametroCm = new TableColumn<>("Diametro en cm");
-        colDiametroCm.setCellValueFactory(new PropertyValueFactory<>("diametroCm"));
-        colDiametroCm.setPrefWidth(120);
+        TableColumn<Instrumento, String> colCostoServicio = new TableColumn<>("Costo del servicio");
+        colCostoServicio.setCellValueFactory(new PropertyValueFactory<>("costoServicio"));
+        colCostoServicio.setPrefWidth(120);
 
         // Datos del cliente
         TableColumn<Instrumento, Integer> colClienteId = new TableColumn<>("ID del cliente");
@@ -360,16 +344,12 @@ public class TallerView {
         tablaInstrumentos.getColumns().add(colTipo);
         tablaInstrumentos.getColumns().add(colMarca);
         tablaInstrumentos.getColumns().add(colModelo);
+        tablaInstrumentos.getColumns().add(colDetalle);
         tablaInstrumentos.getColumns().add(colEstadoTrabajo);
         tablaInstrumentos.getColumns().add(colCondicion);
         tablaInstrumentos.getColumns().add(colDiasEnTaller);
         tablaInstrumentos.getColumns().add(colTarifaBase);
-        tablaInstrumentos.getColumns().add(colCantidadCuerdas);
-        tablaInstrumentos.getColumns().add(colRequiereCambioCuerdas);
-        tablaInstrumentos.getColumns().add(colCantidadTeclas);
-        tablaInstrumentos.getColumns().add(colTieneTeclasPesadas);
-        tablaInstrumentos.getColumns().add(colTipoPercusion);
-        tablaInstrumentos.getColumns().add(colDiametroCm);
+        tablaInstrumentos.getColumns().add(colCostoServicio);
 
         tablaInstrumentos.getColumns().add(colClienteId);
         tablaInstrumentos.getColumns().add(colClienteRut);

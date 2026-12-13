@@ -114,27 +114,27 @@ public class ClienteView {
 
         TableColumn<Cliente, Integer> colId = new TableColumn<>("ID");
         colId.setCellValueFactory(new PropertyValueFactory<>("id"));
-        colId.setPrefWidth(50);
+        colId.setPrefWidth(30);
 
         TableColumn<Cliente, String> colRut = new TableColumn<>("Rut");
         colRut.setCellValueFactory(new PropertyValueFactory<>("rut"));
-        colRut.setPrefWidth(120);
+        colRut.setPrefWidth(90);
 
         TableColumn<Cliente, String> colNombre = new TableColumn<>("Nombre");
         colNombre.setCellValueFactory(new PropertyValueFactory<>("nombre"));
-        colNombre.setPrefWidth(130);
+        colNombre.setPrefWidth(120);
 
         TableColumn<Cliente, String> colApellido = new TableColumn<>("Apellido");
         colApellido.setCellValueFactory(new PropertyValueFactory<>("apellido"));
-        colApellido.setPrefWidth(130);
+        colApellido.setPrefWidth(120);
 
         TableColumn<Cliente, String> colTelefono = new TableColumn<>("Teléfono");
         colTelefono.setCellValueFactory(new PropertyValueFactory<>("telefono"));
-        colTelefono.setPrefWidth(130);
+        colTelefono.setPrefWidth(120);
 
         TableColumn<Cliente, String> colCorreo = new TableColumn<>("Correo electrónico");
         colCorreo.setCellValueFactory(new PropertyValueFactory<>("correoElectronico"));
-        colCorreo.setPrefWidth(130);
+        colCorreo.setPrefWidth(180);
 
         tablaClientes.getColumns().add(colId);
         tablaClientes.getColumns().add(colNombre);
