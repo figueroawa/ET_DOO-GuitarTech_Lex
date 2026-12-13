@@ -43,7 +43,7 @@ public class TallerView {
     private TextField txtCodigo;
     private TextField txtMarca;
     private TextField txtModelo;
-    private ComboBox<String> cmbEstado;
+    private CheckBox chkEstado;
     private ComboBox<String> cmbCondicion;
     private TextField txtTarifa;
 
@@ -70,6 +70,10 @@ public class TallerView {
     // Guarda tipo de la fila seleccionada
     // Se usa para comparar con ComboBox y prevenir cambios de tipo
     private String tipoEnFila;
+
+    // Guarda el estado del trabajo
+    // Se usa para verificar que un trabajo entregado no se pueda actualizar
+    private String estadoTrabajo;
 
     // Guarda diasEnTaller de la fila seleccionada en la tabla
     // Se usa para mantener el valor al actualizar un objeto
@@ -138,11 +142,8 @@ public class TallerView {
         txtModelo = new TextField();
         txtModelo.setPromptText("Ej: Telecaster");
 
-        // ComboBox Estado
-        cmbEstado = new ComboBox<>();
-        cmbEstado.getItems().addAll("Recibido", "En diagnóstico", "En reparación", "Listo para entrega", "Entregado");
-        cmbEstado.setValue("Recibido");
-        cmbEstado.setMaxWidth(Double.MAX_VALUE);
+        // CheckBox Estado
+        chkEstado = new CheckBox("Avanzar estado (aplica solo al actualizar)");
 
         // ComboBox Condición
         cmbCondicion = new ComboBox<>();
@@ -217,9 +218,9 @@ public class TallerView {
                 new Label("Código:"), txtCodigo,
                 new Label("Marca:"), txtMarca,
                 new Label("Modelo:"), txtModelo,
-                new Label("Estado del trabajo:"), cmbEstado,
                 new Label("Condición del instrumento:"), cmbCondicion,
                 new Label("Tarifa base:"), txtTarifa,
+                chkEstado,
                 panelGuitarra, panelTeclado, panelPercusion, filaBotones, lblEstado);
         panel.setPrefWidth(330);
         panel.setMinWidth(330);
@@ -367,10 +368,11 @@ public class TallerView {
                 cmbTipo.setValue(seleccionado.getTipo());
                 txtMarca.setText(seleccionado.getMarca());
                 txtModelo.setText(seleccionado.getModelo());
-                cmbEstado.setValue(seleccionado.getEstadoTrabajo());
                 cmbCondicion.setValue(seleccionado.getCondicion());
                 txtTarifa.setText(Integer.toString(seleccionado.getTarifaBase()));
+                chkEstado.setSelected(false);
 
+                estadoTrabajo = seleccionado.getEstadoTrabajo();
                 tipoEnFila = seleccionado.getTipo();
                 diasEnTallerString = Integer.toString(seleccionado.getDiasEnTaller());
 
@@ -447,7 +449,7 @@ public class TallerView {
         txtCodigo.clear();
         txtMarca.clear();
         txtModelo.clear();
-        cmbEstado.setValue("Recibido");
+        chkEstado.setSelected(false);
         cmbCondicion.setValue("Buena");
         txtTarifa.clear();
         txtCantidadCuerdas.clear();
@@ -473,7 +475,7 @@ public class TallerView {
                 }
                 exito = controller.registrarInstrumento(listaClientes, txtClienteId.getText(), txtCodigo.getText(),
                         "Guitarra", txtMarca.getText(),
-                        txtModelo.getText(), cmbEstado.getValue(), cmbCondicion.getValue(), "0", txtTarifa.getText(),
+                        txtModelo.getText(), "Recibido", cmbCondicion.getValue(), "0", txtTarifa.getText(),
                         txtCantidadCuerdas.getText(), requiereCambioCuerdasString);
                 break;
             case "Teclado":
@@ -483,13 +485,13 @@ public class TallerView {
                 }
                 exito = controller.registrarInstrumento(listaClientes, txtClienteId.getText(), txtCodigo.getText(),
                         "Teclado", txtMarca.getText(),
-                        txtModelo.getText(), cmbEstado.getValue(), cmbCondicion.getValue(), "0", txtTarifa.getText(),
+                        txtModelo.getText(), "Recibido", cmbCondicion.getValue(), "0", txtTarifa.getText(),
                         txtCantidadTeclas.getText(), tieneTeclasPesadasString);
                 break;
             case "Percusión":
                 exito = controller.registrarInstrumento(listaClientes, txtClienteId.getText(), txtCodigo.getText(),
                         "Percusión", txtMarca.getText(),
-                        txtModelo.getText(), cmbEstado.getValue(), cmbCondicion.getValue(), "0", txtTarifa.getText(),
+                        txtModelo.getText(), "Recibido", cmbCondicion.getValue(), "0", txtTarifa.getText(),
                         cmbTipoPercusion.getValue(), txtDiametro.getText());
                 break;
         }
@@ -519,6 +521,27 @@ public class TallerView {
             return;
         }
 
+        // Regla de negocio 1: Avance secuencial de estado y bloqueo final
+        // Si el CheckBox que avanza el estado está seleccionado, revisa el estado
+        // guardado en estadoTrabajo y asigna a estadoAlActualizar el siguiente estado
+        // en el orden.
+        // Si estadoTrabajo es "Entregado", previene cambios al registro.
+        String estadoAlActualizar;
+        if (!chkEstado.isSelected()) {
+            estadoAlActualizar = estadoTrabajo;
+        } else if (estadoTrabajo.equals("Recibido")) {
+            estadoAlActualizar = "En diagnóstico";
+        } else if (estadoTrabajo.equals("En diagnóstico")) {
+            estadoAlActualizar = "En reparación";
+        } else if (estadoTrabajo.equals("En reparación")) {
+            estadoAlActualizar = "Listo para entrega";
+        } else if (estadoTrabajo.equals("Listo para entrega")) {
+            estadoAlActualizar = "Entregado";
+        } else {
+            lblEstado.setText("Error: No puedes editar el registro de un instrumento ya entregado.");
+            return;
+        }
+
         switch (tipo) {
             case "Guitarra":
                 String requiereCambioCuerdasString = new String("n");
@@ -528,7 +551,7 @@ public class TallerView {
                 exito = controller.actualizarInstrumento(listaClientes, idSeleccionado, txtClienteId.getText(),
                         txtCodigo.getText(), "Guitarra",
                         txtMarca.getText(),
-                        txtModelo.getText(), cmbEstado.getValue(), cmbCondicion.getValue(), diasEnTallerString,
+                        txtModelo.getText(), estadoAlActualizar, cmbCondicion.getValue(), diasEnTallerString,
                         txtTarifa.getText(),
                         txtCantidadCuerdas.getText(), requiereCambioCuerdasString);
                 break;
@@ -540,7 +563,7 @@ public class TallerView {
                 exito = controller.actualizarInstrumento(listaClientes, idSeleccionado, txtClienteId.getText(),
                         txtCodigo.getText(), "Teclado",
                         txtMarca.getText(),
-                        txtModelo.getText(), cmbEstado.getValue(), cmbCondicion.getValue(), diasEnTallerString,
+                        txtModelo.getText(), estadoAlActualizar, cmbCondicion.getValue(), diasEnTallerString,
                         txtTarifa.getText(),
                         txtCantidadTeclas.getText(), tieneTeclasPesadasString);
                 break;
@@ -548,7 +571,7 @@ public class TallerView {
                 exito = controller.actualizarInstrumento(listaClientes, idSeleccionado, txtClienteId.getText(),
                         txtCodigo.getText(), "Percusión",
                         txtMarca.getText(),
-                        txtModelo.getText(), cmbEstado.getValue(), cmbCondicion.getValue(), diasEnTallerString,
+                        txtModelo.getText(), estadoAlActualizar, cmbCondicion.getValue(), diasEnTallerString,
                         txtTarifa.getText(),
                         cmbTipoPercusion.getValue(), txtDiametro.getText());
                 break;
@@ -577,7 +600,8 @@ public class TallerView {
             limpiarFormulario();
             cargarDatosEnTabla();
         } else {
-            lblEstado.setText("Error al eliminar el instrumento ID #" + idSeleccionado + ". Consulta los registros de Oracle.");
+            lblEstado.setText(
+                    "Error al eliminar el instrumento ID #" + idSeleccionado + ". Consulta los registros de Oracle.");
         }
     }
 }
