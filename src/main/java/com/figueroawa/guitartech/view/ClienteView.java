@@ -98,7 +98,8 @@ public class ClienteView {
             new Label("Nombre"),txtNombre,
             new Label("Apellido"),txtApellido,
             new Label("Télefono"),txtTelefono,
-            new Label("Correo Electronico"),txtCorreo
+            new Label("Correo Electronico"),txtCorreo,
+            filaBotones
         );
 
         panel.setPrefWidth(330);
